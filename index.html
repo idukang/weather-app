@@ -3,148 +3,462 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://tilecache.rainviewer.com; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://air-quality-api.open-meteo.com https://archive-api.open-meteo.com https://api.rainviewer.com https://api.weather.gov https://www.nmc.cn https://api.bigdatacloud.net https://api.met.no; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Real weather for any place and timezone. No account, no tracking, no stored logs.">
 <title>真实天气 · Real Weather</title>
 <style>
+:root{--bg1:#14406b;--bg2:#2e7fb8;--card:rgba(255,255,255,.14);--card2:rgba(255,255,255,.10);--text:#fff;--muted:rgba(255,255,255,.82);--accent:#ffd166;--rain:#8fd3ff;--danger:#ff6b5e;--ok:#7be0a3}
+@media (prefers-color-scheme:light){:root{--bg1:#dceefb;--bg2:#f4f9fd;--card:rgba(255,255,255,.82);--card2:rgba(20,64,107,.06);--text:#12324f;--muted:rgba(18,50,79,.72);--accent:#b97b00;--rain:#1673b8;--danger:#c0392b;--ok:#177245}}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#1b4f72,#2e86c1 55%,#85c1e9);min-height:100vh;color:#fff;padding:20px 16px 40px}
-.wrap{max-width:760px;margin:0 auto}
-h1{font-size:22px;font-weight:600;margin-bottom:14px}
+body{font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));min-height:100vh;color:var(--text);padding:18px 14px 42px}
+.wrap{max-width:860px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:23px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+select,button,input{font:inherit}
+select,button{border:1px solid rgba(127,160,190,.45);background:var(--card);color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer}
+select option{color:#12324f}
 .search{display:flex;gap:8px;margin-bottom:8px}
-.search input{flex:1;padding:12px 14px;border:none;border-radius:12px;font-size:16px;outline:none}
-.search button{padding:12px 16px;border:none;border-radius:12px;background:#154360;color:#fff;font-size:15px;cursor:pointer}
-#results{background:rgba(255,255,255,.95);color:#154360;border-radius:12px;overflow:hidden;margin-bottom:12px}
-#results div{padding:12px 14px;cursor:pointer;border-bottom:1px solid #d6eaf8}
+.search input{flex:1;min-width:0;padding:12px 14px;border:1px solid rgba(127,160,190,.45);border-radius:12px;font-size:16px;background:var(--card);color:var(--text);outline:none}
+.search input::placeholder{color:var(--muted)}
+#results{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:12px}
+#results div{padding:11px 14px;cursor:pointer;border-bottom:1px solid rgba(127,160,190,.25)}
 #results div:last-child{border-bottom:none}
-#results div:hover{background:#ebf5fb}
-.card{background:rgba(255,255,255,.16);backdrop-filter:blur(8px);border-radius:18px;padding:20px;margin-bottom:14px}
-.city{font-size:20px;font-weight:600}
-.sub{opacity:.85;font-size:13px;margin-top:4px}
-.big{display:flex;align-items:center;gap:16px;margin:14px 0 6px}
-.icon{font-size:64px;line-height:1}
-.temp{font-size:64px;font-weight:200}
-.cond{font-size:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-top:14px}
-.grid div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px;text-align:center}
-.grid b{display:block;font-size:17px;margin-top:2px}
-.grid span{font-size:12px;opacity:.85}
-h2{font-size:16px;margin-bottom:12px;font-weight:600}
-.hourly{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
-.hourly div{flex:0 0 auto;text-align:center;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 8px;min-width:62px}
-.hourly .t{font-size:12px;opacity:.85}.hourly .i{font-size:22px;margin:4px 0}.hourly .p{font-size:11px;color:#aed6f1}
-.daily div.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.2)}
-.daily div.row:last-child{border-bottom:none}
-.daily .d{width:86px}.daily .i{font-size:20px;width:30px;text-align:center}
-.daily .bar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.25);position:relative}
-.daily .fill{position:absolute;height:100%;border-radius:3px;background:linear-gradient(90deg,#85c1e9,#f9e79f,#f5b041)}
-.daily .r{width:96px;text-align:right;font-variant-numeric:tabular-nums}
-.daily .pp{width:52px;text-align:right;color:#aed6f1;font-size:13px}
-.err{background:#922b21;border-radius:12px;padding:14px;margin-bottom:14px;display:none}
-.foot{font-size:12px;opacity:.8;line-height:1.7;text-align:center}
-.foot a{color:#d6eaf8}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px}
+.card h2{font-size:16px;margin-bottom:12px}
+.city{font-size:21px;font-weight:700}
+.sub{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.65;overflow-wrap:anywhere}
+.summary{font-size:16px;line-height:1.7;margin-top:12px}
+.big{display:flex;align-items:center;gap:16px;margin:12px 0 4px;flex-wrap:wrap}
+.icon{font-size:62px;line-height:1}
+.temp{font-size:62px;font-weight:200;line-height:1}
+.cond{font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:14px}
+.grid>div{background:var(--card2);border-radius:12px;padding:10px;text-align:center}
+.grid b{display:block;font-size:16px;margin-top:3px;overflow-wrap:anywhere}
+.grid span{font-size:12px;color:var(--muted)}
+.err{background:var(--danger);color:#fff;border-radius:12px;padding:14px;margin-bottom:14px;display:none;line-height:1.6}
+.banner{border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin-bottom:14px;line-height:1.6}
+.alert{border-inline-start:4px solid var(--danger);background:var(--card2);border-radius:10px;padding:11px 13px;margin-bottom:9px;line-height:1.6}
+.alert a,.foot a,.card a{color:inherit}
+.hourly{display:flex;gap:9px;overflow-x:auto;padding-bottom:6px}
+.hourly>div{flex:0 0 auto;text-align:center;background:var(--card2);border-radius:12px;padding:10px 7px;min-width:60px}
+.hourly .t{font-size:12px;color:var(--muted)}.hourly .i{font-size:21px;margin:4px 0}.hourly .p{font-size:11px;color:var(--rain)}
+.row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid rgba(127,160,190,.25)}
+.row:last-child{border-bottom:none}
+.row .d{width:92px;flex:0 0 auto}.row .i{width:30px;text-align:center;font-size:19px}
+.bar{flex:1;height:6px;border-radius:3px;background:rgba(127,160,190,.3);position:relative;min-width:40px}
+.fill{position:absolute;height:100%;border-radius:3px;background:linear-gradient(90deg,#6db9e8,#f7dc6f,#ef8f3c)}
+[dir=rtl] .fill{background:linear-gradient(270deg,#6db9e8,#f7dc6f,#ef8f3c)}
+.row .r{width:104px;text-align:end;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.row .pp{width:56px;text-align:end;color:var(--rain);font-size:13px;flex:0 0 auto}
+svg{width:100%;height:auto;display:block}
+.chartbox{direction:ltr}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px}
+.life{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.life>div{background:var(--card2);border-radius:12px;padding:12px;line-height:1.55}
+.life b{font-size:16px}.life .why{font-size:12px;color:var(--muted);margin-top:5px}
+details{margin-top:12px;line-height:1.7;font-size:13px;color:var(--muted)}
+summary{cursor:pointer;color:var(--text)}
+.radarwrap{position:relative;max-width:512px;margin:0 auto;background:rgba(127,160,190,.18);border-radius:12px;overflow:hidden;direction:ltr}
+.radargrid{display:grid;grid-template-columns:repeat(3,1fr)}
+.radargrid img{width:100%;aspect-ratio:1;display:block}
+.cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;color:var(--danger);text-shadow:0 0 4px #fff;pointer-events:none}
+.foot{font-size:12px;color:var(--muted);line-height:1.8;text-align:center}
+.nodata{color:var(--muted);line-height:1.7}
+@media(max-width:560px){.temp{font-size:50px}.icon{font-size:50px}.row .d{width:74px}.row .r{width:88px}.row .pp{width:48px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>🌤️ 真实天气</h1>
+<header>
+<h1 id="title">🌤️ 真实天气</h1>
+<div class="controls">
+<select id="lang" aria-label="Language">
+<option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="ar">العربية</option>
+</select>
+<button id="units" type="button">°C / km/h</button>
+<button id="share" type="button">🔗</button>
+</div>
+</header>
 <div class="search">
-<input id="q" placeholder="搜索城市，如：北京 / 上海 / Denver" autocomplete="off">
-<button id="geo">📍 我的位置</button>
+<input id="q" autocomplete="off" enterkeyhint="search">
+<button id="geo" type="button">📍</button>
 </div>
 <div id="results"></div>
-<div class="err" id="err"></div>
-<div id="app"><div class="card">正在加载天气数据…</div></div>
-<p class="foot">数据来源：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（聚合各国气象机构数值预报模型，含中国气象局 CMA 等）· 城市搜索：Open-Meteo Geocoding<br>页面显示的为模型预报值，观测时间与坐标见卡片内标注；预报会随模型更新而变化，请以当地气象台预警为准。</p>
+<div class="err" id="err" role="alert"></div>
+<div id="app"></div>
+<p class="foot" id="foot"></p>
 </div>
 <script>
-const WMO={0:["晴","☀️"],1:["基本晴朗","🌤️"],2:["局部多云","⛅"],3:["阴","☁️"],45:["雾","🌫️"],48:["雾凇","🌫️"],51:["毛毛雨","🌦️"],53:["毛毛雨","🌦️"],55:["毛毛雨","🌦️"],56:["冻毛毛雨","🌦️"],57:["冻毛毛雨","🌦️"],61:["小雨","🌧️"],63:["中雨","🌧️"],65:["大雨","🌧️"],66:["冻雨","🌧️"],67:["冻雨","🌧️"],71:["小雪","🌨️"],73:["中雪","🌨️"],75:["大雪","❄️"],77:["雪粒","🌨️"],80:["阵雨","🌦️"],81:["阵雨","🌧️"],82:["暴雨","⛈️"],85:["阵雪","🌨️"],86:["阵雪","❄️"],95:["雷阵雨","⛈️"],96:["雷阵雨伴冰雹","⛈️"],99:["雷阵雨伴冰雹","⛈️"]};
-const w=c=>WMO[c]||["未知","🌡️"];
+"use strict";
 const $=id=>document.getElementById(id);
-const r1=v=>Math.round(v*10)/10;
-function showErr(m){const e=$("err");e.textContent=m;e.style.display=m?"block":"none";}
-async function load(lat,lon,name,admin){
-  showErr("");
-  $("app").innerHTML='<div class="card">正在加载 '+name+' 的天气…</div>';
-  const url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon
-    +"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
-    +"&hourly=temperature_2m,precipitation_probability,weather_code"
-    +"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max"
-    +"&timezone=auto&forecast_days=7";
-  let d;
-  try{const res=await fetch(url);if(!res.ok)throw new Error("HTTP "+res.status);d=await res.json();}
-  catch(e){showErr("天气数据加载失败："+e.message+"。请检查网络后重试。");$("app").innerHTML="";return;}
-  const c=d.current,[cond,icon]=w(c.weather_code);
-  const dirs=["北","东北","东","东南","南","西南","西","西北"];
-  const dir=dirs[Math.round(c.wind_direction_10m/45)%8];
-  const nowIdx=d.hourly.time.findIndex(t=>t>=c.time.slice(0,13)+":00");
-  let hourly="";
-  for(let i=Math.max(nowIdx,0);i<Math.min(nowIdx+24,d.hourly.time.length);i++){
-    const [,ic]=w(d.hourly.weather_code[i]);
-    hourly+='<div><div class="t">'+d.hourly.time[i].slice(11,16)+'</div><div class="i">'+ic+'</div><b>'+Math.round(d.hourly.temperature_2m[i])+'°</b><div class="p">💧'+(d.hourly.precipitation_probability[i]??0)+'%</div></div>';
-  }
-  const mins=d.daily.temperature_2m_min,maxs=d.daily.temperature_2m_max;
-  const lo=Math.min(...mins),hi=Math.max(...maxs),span=Math.max(hi-lo,1);
-  const week=["周日","周一","周二","周三","周四","周五","周六"];
-  let daily="";
-  d.daily.time.forEach((t,i)=>{
-    const dt=new Date(t+"T00:00:00");
-    const label=i===0?"今天":week[dt.getDay()];
-    const [,ic]=w(d.daily.weather_code[i]);
-    const left=((mins[i]-lo)/span*100).toFixed(1),width=((maxs[i]-mins[i])/span*100).toFixed(1);
-    daily+='<div class="row"><div class="d">'+label+' '+t.slice(5)+'</div><div class="i">'+ic+'</div>'
-      +'<div class="bar"><div class="fill" style="left:'+left+'%;width:'+width+'%"></div></div>'
-      +'<div class="r">'+Math.round(mins[i])+'° / '+Math.round(maxs[i])+'°</div>'
-      +'<div class="pp">💧'+(d.daily.precipitation_probability_max[i]??0)+'%</div></div>';
-  });
-  $("app").innerHTML=
-   '<div class="card"><div class="city">'+name+(admin?' <span style="font-weight:400;font-size:14px;opacity:.85">'+admin+'</span>':'')+'</div>'
-  +'<div class="sub">坐标 '+r1(d.latitude)+'°, '+r1(d.longitude)+'° · 海拔 '+Math.round(d.elevation)+' 米 · 时区 '+d.timezone+' · 数据时间 '+c.time.replace("T"," ")+'</div>'
-  +'<div class="big"><div class="icon">'+icon+'</div><div class="temp">'+r1(c.temperature_2m)+'°C</div>'
-  +'<div><div class="cond">'+cond+'</div><div class="sub">体感 '+r1(c.apparent_temperature)+'°C · 今日 '+Math.round(mins[0])+'° ~ '+Math.round(maxs[0])+'°</div></div></div>'
-  +'<div class="grid">'
-  +'<div><span>相对湿度</span><b>'+c.relative_humidity_2m+'%</b></div>'
-  +'<div><span>风</span><b>'+dir+'风 '+r1(c.wind_speed_10m)+' km/h</b></div>'
-  +'<div><span>阵风</span><b>'+r1(c.wind_gusts_10m)+' km/h</b></div>'
-  +'<div><span>气压</span><b>'+Math.round(c.surface_pressure)+' hPa</b></div>'
-  +'<div><span>当前降水</span><b>'+r1(c.precipitation)+' mm</b></div>'
-  +'<div><span>紫外线指数(今日峰值)</span><b>'+r1(d.daily.uv_index_max[0])+'</b></div>'
-  +'<div><span>日出</span><b>'+d.daily.sunrise[0].slice(11,16)+'</b></div>'
-  +'<div><span>日落</span><b>'+d.daily.sunset[0].slice(11,16)+'</b></div>'
-  +'</div></div>'
-  +'<div class="card"><h2>未来 24 小时</h2><div class="hourly">'+hourly+'</div></div>'
-  +'<div class="card daily"><h2>未来 7 天</h2>'+daily+'</div>';
-  localStorage.setItem("wx-place",JSON.stringify({lat,lon,name,admin}));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const coarsen=v=>Math.round(v*10)/10;
+const r1=v=>v==null||isNaN(v)?null:Math.round(v*10)/10;
+const I18N={
+zh:{title:"真实天气",searchPh:"搜索城市，如：北京 / Denver / 東京",locate:"我的位置",locating:"正在定位…",geoFail:"定位失败或被拒绝，请手动搜索城市，功能一样完整。",geoNo:"此浏览器不支持定位，请手动搜索城市。",searchFail:"城市搜索失败",noCity:"没找到这个城市，换个名字试试。",loading:"正在加载天气数据…",loadFail:"天气数据加载失败，主源与备源都不可用。没有拿旧数据冒充，请稍后重试。",degraded:"主数据源 Open-Meteo 不可用，已切换备源 MET Norway（挪威气象局），只显示基础预报，其余板块暂缺。",share:"分享链接",copied:"链接已复制（只含粗化坐标与语言/单位设置）。",shareFail:"复制失败，请从地址栏复制链接。",now:"实况",feels:"体感",todayRange:"今日",humidity:"相对湿度",wind:"风",gust:"阵风",pressure:"气压",precipNow:"当前降水",cloud:"云量",dew:"露点",visibility:"能见度",uvNow:"紫外线（当前）",uvMax:"紫外线峰值",sunrise:"日出",sunset:"日落",daylight:"白昼时长",moon:"月相",illum:"照亮比例",alerts:"官方预警",alertsNoneUS:"已查美国国家气象局（NWS），当前无生效预警。",alertsNoneMatched:"已查中央气象台当前预警列表 {n} 条，未按地名匹配到本地预警。地名匹配可能漏检，请以当地气象台为准。",alertsUnavailable:"此地区暂未接入可直读的官方预警源，不代表没有预警，请以当地气象台为准。",alertsEu:"欧洲预警源 Meteoalarm 的公开源站不允许浏览器跨站直读，本页无法直接显示，不代表没有预警。",alertsLink:"打开 Meteoalarm 官方站",expires:"至",next2h:"未来 2 小时降水（15 分钟级）",next2hNote:"每柱为该 15 分钟降水量。",dry2h:"未来 2 小时预计无降水。",next24h:"未来 24 小时",days:"未来 16 天",precipProb:"降水概率",air:"空气质量",aqiUS:"美国 AQI",aqiEU:"欧洲 AQI",pollen:"花粉（粒/m³）",noData:"此地无此项数据。",sourceFail:"此板块数据源暂不可用。",models:"多模型对比与可靠度",reliability:"可靠度",high:"高",medium:"中",low:"低",spread:"未来24h最高温模型分歧",modelNote:"ECMWF / GFS / ICON 三模型同图；分歧越大，可靠度越低，不装只有一个答案。",climate:"与常年气候对比",climateNote:"对比 1991–2020 年同日期 ±7 天窗口（ERA5 再分析，样本 {n} 天）的平均最高/最低温。",hotter:"比常年偏高",colder:"比常年偏低",nearNormal:"接近常年",extremeHot:"显著偏热，注意防暑",extremeCold:"显著偏冷，注意保暖",life:"生活指数",clothing:"穿衣",carwash:"洗车",sport:"运动",cold:"感冒风险提示",uvProtect:"紫外线防护",rules:"判定规则（公开推导，非官方指数）",rulesText:"穿衣按体感温度分档；洗车看今日+明日降水概率与降水量；运动综合气温、降水概率、风速与 AQI；感冒提示看明日降温幅度、湿度与风（只是启发式提醒，不是医学判断）；紫外线防护按今日 UV 峰值分档。",radar:"降水雷达",radarNote:"雷达瓦片来自 RainViewer，是本页唯一的第三方图片源；为隐私不加载底图，红十字为所查地（粗化坐标）。点按钮后才加载，瓦片服务器会看到你的 IP 与大致区域。",loadRadar:"加载雷达",radarFrame:"帧时间",placeTime:"所查地时间",yourTime:"你的时间",coords:"坐标（粗化）",elevation:"海拔",timezone:"时区",dataTime:"数据时间",source:"来源",privacy:"隐私：只在你点定位时申请位置权限，坐标先在浏览器内粗化到 0.1°（城市级）才发给数据源，原始坐标不出浏览器；无账号、无追踪、无 Cookie、无广告，不写任何本地存储，语言/单位/城市只在内存与链接参数里，关掉即忘。搜索词只发给地理编码源换城市列表。",footer:"预报为数值模型值，会随模型更新变化；预警以当地气象台为准。",today:"今天",tomorrow:"明天",summary:"{cond}，{temp}，体感 {feels}；今日 {lo}~{hi}，未来 2 小时降水 {rain}，风 {wind}。",good:"适宜",fair:"一般",poor:"不适宜",lvlLow:"低",lvlMid:"中",lvlHigh:"高",cloth1:"厚羽绒服+保暖层",cloth2:"厚外套/棉服",cloth3:"外套+长袖",cloth4:"薄外套/长袖",cloth5:"短袖",cloth6:"短袖+防晒，防暑",washGood:"适合洗车",washBad:"不适合洗车",uv1:"无需特别防护",uv2:"涂防晒",uv3:"防晒+遮阳帽",uv4:"尽量避开正午户外",cond_clear:"晴",cond_mostly:"基本晴朗",cond_partly:"局部多云",cond_overcast:"阴",cond_fog:"雾",cond_drizzle:"毛毛雨",cond_rainL:"小雨",cond_rain:"中雨",cond_rainH:"大雨",cond_freeze:"冻雨",cond_snowL:"小雪",cond_snow:"中雪",cond_snowH:"大雪",cond_shower:"阵雨",cond_thunder:"雷阵雨",cond_hail:"雷阵雨伴冰雹",cond_unknown:"未知",moon0:"新月",moon1:"娥眉月",moon2:"上弦月",moon3:"盈凸月",moon4:"满月",moon5:"亏凸月",moon6:"下弦月",moon7:"残月",dirN:"北",dirNE:"东北",dirE:"东",dirSE:"东南",dirS:"南",dirSW:"西南",dirW:"西",dirNW:"西北"},
+en:{title:"Real Weather",searchPh:"Search a city, e.g. Beijing / Denver / Tokyo",locate:"My location",locating:"Locating…",geoFail:"Location failed or was denied. Search manually — all features still work.",geoNo:"This browser has no geolocation. Search manually.",searchFail:"City search failed",noCity:"City not found. Try another name.",loading:"Loading weather…",loadFail:"Weather failed: both primary and backup sources are unavailable. No stale data is shown. Try again later.",degraded:"Primary source Open-Meteo is unavailable. Switched to backup MET Norway; basic forecast only.",share:"Share link",copied:"Link copied (coarsened coordinates and language/units only).",shareFail:"Copy failed; copy the link from the address bar.",now:"Now",feels:"Feels like",todayRange:"Today",humidity:"Humidity",wind:"Wind",gust:"Gusts",pressure:"Pressure",precipNow:"Precipitation now",cloud:"Cloud cover",dew:"Dew point",visibility:"Visibility",uvNow:"UV now",uvMax:"UV peak",sunrise:"Sunrise",sunset:"Sunset",daylight:"Daylight",moon:"Moon phase",illum:"Illumination",alerts:"Official alerts",alertsNoneUS:"Checked US National Weather Service (NWS): no active alerts.",alertsNoneMatched:"Checked {n} current alerts from China Meteorological Administration; none matched this place by name. Name matching can miss alerts — follow your local bureau.",alertsUnavailable:"No directly readable official alert source is connected for this region. That does not mean there are no alerts.",alertsEu:"Meteoalarm's public feed does not allow cross-site browser reads, so alerts cannot be shown here. That does not mean there are none.",alertsLink:"Open Meteoalarm",expires:"until",next2h:"Next 2 hours precipitation (15-min)",next2hNote:"Each bar is precipitation in that 15 minutes.",dry2h:"No precipitation expected in the next 2 hours.",next24h:"Next 24 hours",days:"Next 16 days",precipProb:"Precip. probability",air:"Air quality",aqiUS:"US AQI",aqiEU:"European AQI",pollen:"Pollen (grains/m³)",noData:"No data for this place.",sourceFail:"This section's source is unavailable.",models:"Multi-model comparison & reliability",reliability:"Reliability",high:"High",medium:"Medium",low:"Low",spread:"Model spread of next-24h max temp",modelNote:"ECMWF / GFS / ICON on one chart. Wider spread means lower reliability — no pretending there is one answer.",climate:"Compared with normal climate",climateNote:"Versus the 1991–2020 mean for this date ±7 days (ERA5 reanalysis, {n} days sampled).",hotter:"above normal",colder:"below normal",nearNormal:"Near normal",extremeHot:"Markedly hot — take heat care",extremeCold:"Markedly cold — dress warmly",life:"Life indices",clothing:"Clothing",carwash:"Car wash",sport:"Exercise",cold:"Cold-risk hint",uvProtect:"UV protection",rules:"Rules (transparent derivation, not official indices)",rulesText:"Clothing by feels-like temperature; car wash by today+tomorrow precipitation probability and amount; exercise by temperature, precipitation probability, wind and AQI; cold hint by tomorrow's temperature drop, humidity and wind (a heuristic, not medical advice); UV protection by today's UV peak.",radar:"Precipitation radar",radarNote:"Radar tiles come from RainViewer, the only third-party image source here. No base map is loaded for privacy; the red cross is the place (coarsened). Tiles load only after you tap, and the tile server will see your IP and rough area.",loadRadar:"Load radar",radarFrame:"Frame time",placeTime:"Place time",yourTime:"Your time",coords:"Coordinates (coarsened)",elevation:"Elevation",timezone:"Timezone",dataTime:"Data time",source:"Source",privacy:"Privacy: location is requested only when you tap locate; coordinates are coarsened to 0.1° (city level) inside your browser before any request, raw coordinates never leave it. No account, tracking, cookies or ads; nothing is written to local storage — language, units and city live only in memory and the link. Search text goes only to the geocoding source.",footer:"Forecasts are numerical-model values and change as models update. Follow your local bureau for warnings.",today:"Today",tomorrow:"Tomorrow",summary:"{cond}, {temp}, feels like {feels}; today {lo}~{hi}, next-2h precipitation {rain}, wind {wind}.",good:"Good",fair:"Fair",poor:"Poor",lvlLow:"Low",lvlMid:"Medium",lvlHigh:"High",cloth1:"Heavy down coat + layers",cloth2:"Heavy coat",cloth3:"Coat + long sleeves",cloth4:"Light jacket / long sleeves",cloth5:"Short sleeves",cloth6:"Short sleeves + sun protection",washGood:"Good for a car wash",washBad:"Not good for a car wash",uv1:"No special protection",uv2:"Use sunscreen",uv3:"Sunscreen + hat",uv4:"Avoid midday outdoors",cond_clear:"Clear",cond_mostly:"Mostly clear",cond_partly:"Partly cloudy",cond_overcast:"Overcast",cond_fog:"Fog",cond_drizzle:"Drizzle",cond_rainL:"Light rain",cond_rain:"Rain",cond_rainH:"Heavy rain",cond_freeze:"Freezing rain",cond_snowL:"Light snow",cond_snow:"Snow",cond_snowH:"Heavy snow",cond_shower:"Showers",cond_thunder:"Thunderstorm",cond_hail:"Thunderstorm with hail",cond_unknown:"Unknown",moon0:"New moon",moon1:"Waxing crescent",moon2:"First quarter",moon3:"Waxing gibbous",moon4:"Full moon",moon5:"Waning gibbous",moon6:"Last quarter",moon7:"Waning crescent",dirN:"N",dirNE:"NE",dirE:"E",dirSE:"SE",dirS:"S",dirSW:"SW",dirW:"W",dirNW:"NW"}
+};
+I18N.ja={title:"リアル天気",searchPh:"都市を検索（例：東京 / Beijing / Denver）",locate:"現在地",locating:"位置を取得中…",geoFail:"位置取得に失敗しました。手動検索でも全機能使えます。",geoNo:"このブラウザは位置情報に対応していません。",searchFail:"都市検索に失敗",noCity:"見つかりません。別の名前で試してください。",loading:"天気を読み込み中…",loadFail:"主・予備の両データ源が利用できません。古いデータは表示しません。",degraded:"主データ源 Open-Meteo が使えないため、予備の MET Norway に切り替えました。基本予報のみです。",share:"リンクを共有",copied:"リンクをコピーしました（粗い座標と言語・単位のみ）。",shareFail:"コピー失敗。アドレスバーからコピーしてください。",now:"現在",feels:"体感",todayRange:"今日",humidity:"湿度",wind:"風",gust:"突風",pressure:"気圧",precipNow:"現在の降水",cloud:"雲量",dew:"露点",visibility:"視程",uvNow:"UV（現在）",uvMax:"UVピーク",sunrise:"日の出",sunset:"日の入り",daylight:"昼の長さ",moon:"月齢・月相",illum:"輝面比",alerts:"公式警報",alertsNoneUS:"米国NWSを確認：発令中の警報はありません。",alertsNoneMatched:"中国気象局の警報 {n} 件を確認し、地名では一致しませんでした。見落としの可能性があります。",alertsUnavailable:"この地域は直接読める公式警報源が未接続です。警報がない意味ではありません。",alertsEu:"Meteoalarm の公開フィードはブラウザのクロスサイト読み取りを許可しないため表示できません。警報がない意味ではありません。",alertsLink:"Meteoalarm 公式サイト",expires:"まで",next2h:"今後2時間の降水（15分刻み）",next2hNote:"各棒はその15分の降水量。",dry2h:"今後2時間、降水の見込みはありません。",next24h:"今後24時間",days:"今後16日間",precipProb:"降水確率",air:"大気質",aqiUS:"米国AQI",aqiEU:"欧州AQI",pollen:"花粉（粒/m³）",noData:"この場所のデータはありません。",sourceFail:"この項目のデータ源は利用できません。",models:"複数モデル比較と信頼度",reliability:"信頼度",high:"高",medium:"中",low:"低",spread:"今後24h最高気温のモデル差",modelNote:"ECMWF / GFS / ICON を同図表示。差が大きいほど信頼度は低いです。",climate:"平年気候との比較",climateNote:"1991–2020年の同日±7日平均（ERA5再解析、{n}日）との比較。",hotter:"平年より高い",colder:"平年より低い",nearNormal:"平年並み",extremeHot:"かなり暑い：熱中症注意",extremeCold:"かなり寒い：防寒を",life:"生活指数",clothing:"服装",carwash:"洗車",sport:"運動",cold:"風邪リスク目安",uvProtect:"UV対策",rules:"判定ルール（公開導出、公式指数ではありません）",rulesText:"服装は体感温度、洗車は今日+明日の降水確率と量、運動は気温・降水確率・風・AQI、風邪目安は明日の気温低下・湿度・風（医学的判断ではありません）、UV対策は今日のUVピークで判定。",radar:"降水レーダー",radarNote:"レーダータイルは RainViewer（唯一の第三者画像源）。プライバシーのため底図なし、赤十字が対象地（粗い座標）。タップ後に読み込み、サーバーにIPと大まかな地域が見えます。",loadRadar:"レーダーを読み込む",radarFrame:"フレーム時刻",placeTime:"対象地の時刻",yourTime:"あなたの時刻",coords:"座標（粗化）",elevation:"標高",timezone:"タイムゾーン",dataTime:"データ時刻",source:"出典",privacy:"プライバシー：位置はタップ時のみ要求し、座標はブラウザ内で0.1°（都市レベル）に粗くしてから送信、生座標は外に出ません。アカウント・追跡・Cookie・広告なし、ローカル保存もなし。検索語はジオコーディング源にのみ送ります。",footer:"予報は数値モデル値で更新により変わります。警報は地元気象台に従ってください。",today:"今日",tomorrow:"明日",summary:"{cond}、{temp}、体感 {feels}；今日 {lo}~{hi}、今後2時間の降水 {rain}、風 {wind}。",good:"適している",fair:"普通",poor:"不向き",lvlLow:"低",lvlMid:"中",lvlHigh:"高",cloth1:"厚手ダウン+重ね着",cloth2:"厚手コート",cloth3:"コート+長袖",cloth4:"薄手上着/長袖",cloth5:"半袖",cloth6:"半袖+日焼け対策",washGood:"洗車に適している",washBad:"洗車に不向き",uv1:"特別な対策不要",uv2:"日焼け止め",uv3:"日焼け止め+帽子",uv4:"正午の外出を避ける",cond_clear:"晴れ",cond_mostly:"ほぼ晴れ",cond_partly:"所により曇り",cond_overcast:"曇り",cond_fog:"霧",cond_drizzle:"霧雨",cond_rainL:"小雨",cond_rain:"雨",cond_rainH:"大雨",cond_freeze:"着氷性の雨",cond_snowL:"小雪",cond_snow:"雪",cond_snowH:"大雪",cond_shower:"にわか雨",cond_thunder:"雷雨",cond_hail:"雹を伴う雷雨",cond_unknown:"不明",moon0:"新月",moon1:"三日月",moon2:"上弦の月",moon3:"十三夜月",moon4:"満月",moon5:"寝待月",moon6:"下弦の月",moon7:"有明月",dirN:"北",dirNE:"北東",dirE:"東",dirSE:"南東",dirS:"南",dirSW:"南西",dirW:"西",dirNW:"北西"};
+I18N.ko={title:"실시간 날씨",searchPh:"도시 검색, 예: 서울 / Beijing / Denver",locate:"내 위치",locating:"위치 확인 중…",geoFail:"위치 확인 실패 또는 거부됨. 수동 검색으로도 모든 기능 사용 가능.",geoNo:"이 브라우저는 위치 정보를 지원하지 않습니다.",searchFail:"도시 검색 실패",noCity:"도시를 찾을 수 없습니다. 다른 이름으로 시도하세요.",loading:"날씨 불러오는 중…",loadFail:"주·예비 데이터원 모두 사용 불가. 오래된 데이터는 표시하지 않습니다.",degraded:"주 데이터원 Open-Meteo 사용 불가로 예비 MET Norway로 전환, 기본 예보만 표시.",share:"링크 공유",copied:"링크 복사됨(대략 좌표와 언어/단위만).",shareFail:"복사 실패. 주소창에서 복사하세요.",now:"현재",feels:"체감",todayRange:"오늘",humidity:"습도",wind:"바람",gust:"돌풍",pressure:"기압",precipNow:"현재 강수",cloud:"구름량",dew:"이슬점",visibility:"가시거리",uvNow:"자외선(현재)",uvMax:"자외선 최고",sunrise:"일출",sunset:"일몰",daylight:"낮 길이",moon:"달 위상",illum:"밝은 비율",alerts:"공식 특보",alertsNoneUS:"미국 NWS 확인: 발효 중인 특보 없음.",alertsNoneMatched:"중국기상청 특보 {n}건 확인, 지명으로는 일치 없음. 누락 가능.",alertsUnavailable:"이 지역은 직접 읽을 수 있는 공식 특보원이 연결되지 않았습니다. 특보가 없다는 뜻이 아닙니다.",alertsEu:"Meteoalarm 공개 피드는 브라우저 교차 사이트 읽기를 허용하지 않아 표시할 수 없습니다. 특보가 없다는 뜻이 아닙니다.",alertsLink:"Meteoalarm 공식 사이트",expires:"까지",next2h:"향후 2시간 강수(15분 단위)",next2hNote:"각 막대는 해당 15분 강수량.",dry2h:"향후 2시간 강수 예상 없음.",next24h:"향후 24시간",days:"향후 16일",precipProb:"강수 확률",air:"대기질",aqiUS:"미국 AQI",aqiEU:"유럽 AQI",pollen:"꽃가루(알/m³)",noData:"이 장소 데이터 없음.",sourceFail:"이 항목 데이터원 사용 불가.",models:"다중 모델 비교와 신뢰도",reliability:"신뢰도",high:"높음",medium:"중간",low:"낮음",spread:"향후24h 최고기온 모델 편차",modelNote:"ECMWF / GFS / ICON 동일 차트. 편차가 클수록 신뢰도 낮음.",climate:"평년 기후와 비교",climateNote:"1991–2020년 같은 날짜 ±7일 평균(ERA5 재분석, {n}일)과 비교.",hotter:"평년보다 높음",colder:"평년보다 낮음",nearNormal:"평년 수준",extremeHot:"상당히 더움: 온열 주의",extremeCold:"상당히 추움: 보온 필요",life:"생활 지수",clothing:"옷차림",carwash:"세차",sport:"운동",cold:"감기 위험 힌트",uvProtect:"자외선 차단",rules:"판정 규칙(공개 도출, 공식 지수 아님)",rulesText:"옷차림은 체감온도, 세차는 오늘+내일 강수확률·량, 운동은 기온·강수확률·바람·AQI, 감기 힌트는 내일 기온 하강·습도·바람(의학적 판단 아님), 자외선은 오늘 UV 최고로 판정.",radar:"강수 레이더",radarNote:"레이더 타일은 RainViewer(유일한 제3자 이미지). 프라이버시를 위해 베이스맵 없음, 빨간 십자가 대상지(대략 좌표). 탭 후 로드되며 서버에 IP와 대략 지역이 보입니다.",loadRadar:"레이더 불러오기",radarFrame:"프레임 시간",placeTime:"대상지 시간",yourTime:"내 시간",coords:"좌표(대략)",elevation:"해발",timezone:"시간대",dataTime:"데이터 시간",source:"출처",privacy:"프라이버시: 위치는 탭할 때만 요청, 좌표는 브라우저 안에서 0.1°(도시 수준)로 뭉갠 뒤 전송, 원좌표는 나가지 않음. 계정·추적·쿠키·광고 없음, 로컬 저장 없음. 검색어는 지오코딩원에만 전송.",footer:"예보는 수치모델 값으로 갱신 시 바뀝니다. 특보는 현지 기상청 기준.",today:"오늘",tomorrow:"내일",summary:"{cond}, {temp}, 체감 {feels}; 오늘 {lo}~{hi}, 향후 2시간 강수 {rain}, 바람 {wind}.",good:"적합",fair:"보통",poor:"부적합",lvlLow:"낮음",lvlMid:"중간",lvlHigh:"높음",cloth1:"두꺼운 패딩+겹옷",cloth2:"두꺼운 코트",cloth3:"코트+긴소매",cloth4:"얇은 겉옷/긴소매",cloth5:"반소매",cloth6:"반소매+자외선 차단",washGood:"세차 적합",washBad:"세차 부적합",uv1:"특별 차단 불필요",uv2:"선크림",uv3:"선크림+모자",uv4:"정오 야외 피하기",cond_clear:"맑음",cond_mostly:"대체로 맑음",cond_partly:"부분적 흐림",cond_overcast:"흐림",cond_fog:"안개",cond_drizzle:"이슬비",cond_rainL:"약한 비",cond_rain:"비",cond_rainH:"강한 비",cond_freeze:"어는 비",cond_snowL:"약한 눈",cond_snow:"눈",cond_snowH:"많은 눈",cond_shower:"소나기",cond_thunder:"뇌우",cond_hail:"우박 동반 뇌우",cond_unknown:"알 수 없음",moon0:"삭",moon1:"초승달",moon2:"상현달",moon3:"상현망",moon4:"보름달",moon5:"하현망",moon6:"하현달",moon7:"그믐달",dirN:"북",dirNE:"북동",dirE:"동",dirSE:"남동",dirS:"남",dirSW:"남서",dirW:"서",dirNW:"북서"};
+I18N.es={title:"Tiempo real",searchPh:"Buscar ciudad, ej. Madrid / Beijing / Denver",locate:"Mi ubicación",locating:"Localizando…",geoFail:"Ubicación denegada o fallida. Busca manualmente; todo funciona igual.",geoNo:"Este navegador no tiene geolocalización.",searchFail:"Búsqueda fallida",noCity:"Ciudad no encontrada. Prueba otro nombre.",loading:"Cargando el tiempo…",loadFail:"Fuente principal y de reserva no disponibles. No se muestran datos viejos.",degraded:"Open-Meteo no disponible; se usa la reserva MET Norway, solo pronóstico básico.",share:"Compartir enlace",copied:"Enlace copiado (coordenadas aproximadas e idioma/unidades).",shareFail:"No se pudo copiar; cópialo de la barra de direcciones.",now:"Ahora",feels:"Sensación",todayRange:"Hoy",humidity:"Humedad",wind:"Viento",gust:"Ráfagas",pressure:"Presión",precipNow:"Precipitación actual",cloud:"Nubosidad",dew:"Punto de rocío",visibility:"Visibilidad",uvNow:"UV ahora",uvMax:"UV máximo",sunrise:"Amanecer",sunset:"Atardecer",daylight:"Luz diurna",moon:"Fase lunar",illum:"Iluminación",alerts:"Alertas oficiales",alertsNoneUS:"Consultado el NWS de EE. UU.: sin alertas activas.",alertsNoneMatched:"Consultadas {n} alertas de la CMA de China; ninguna coincide por nombre. Puede haber omisiones.",alertsUnavailable:"No hay fuente oficial de alertas legible conectada para esta región. No significa que no haya alertas.",alertsEu:"El feed público de Meteoalarm no permite lectura entre sitios en el navegador; no se puede mostrar. No significa que no haya alertas.",alertsLink:"Abrir Meteoalarm",expires:"hasta",next2h:"Precipitación próximas 2 h (15 min)",next2hNote:"Cada barra es la precipitación de esos 15 minutos.",dry2h:"Sin precipitación prevista en 2 horas.",next24h:"Próximas 24 horas",days:"Próximos 16 días",precipProb:"Prob. precipitación",air:"Calidad del aire",aqiUS:"AQI EE. UU.",aqiEU:"AQI europeo",pollen:"Polen (granos/m³)",noData:"Sin datos para este lugar.",sourceFail:"Fuente de esta sección no disponible.",models:"Comparación de modelos y fiabilidad",reliability:"Fiabilidad",high:"Alta",medium:"Media",low:"Baja",spread:"Dispersión de máx. 24 h entre modelos",modelNote:"ECMWF / GFS / ICON en un gráfico. Mayor dispersión, menor fiabilidad.",climate:"Comparado con el clima normal",climateNote:"Frente a la media 1991–2020 de esta fecha ±7 días (reanálisis ERA5, {n} días).",hotter:"sobre lo normal",colder:"bajo lo normal",nearNormal:"Cerca de lo normal",extremeHot:"Muy caluroso: cuidado con el calor",extremeCold:"Muy frío: abrígate",life:"Índices de vida",clothing:"Ropa",carwash:"Lavado de coche",sport:"Ejercicio",cold:"Riesgo de resfriado",uvProtect:"Protección UV",rules:"Reglas (derivación transparente, no oficial)",rulesText:"Ropa por sensación térmica; lavado por probabilidad y cantidad de precipitación hoy+mañana; ejercicio por temperatura, precipitación, viento y AQI; resfriado por bajada de mañana, humedad y viento (heurística, no consejo médico); UV por el pico de hoy.",radar:"Radar de precipitación",radarNote:"Teselas de RainViewer, única imagen de terceros. Sin mapa base por privacidad; cruz roja = lugar (aproximado). Se carga tras tocar; el servidor verá tu IP y zona aproximada.",loadRadar:"Cargar radar",radarFrame:"Hora del fotograma",placeTime:"Hora del lugar",yourTime:"Tu hora",coords:"Coordenadas (aprox.)",elevation:"Altitud",timezone:"Zona horaria",dataTime:"Hora de datos",source:"Fuente",privacy:"Privacidad: la ubicación solo se pide al tocar; las coordenadas se redondean a 0,1° (nivel ciudad) en tu navegador antes de enviar, las exactas nunca salen. Sin cuenta, rastreo, cookies ni anuncios; nada se guarda localmente. El texto de búsqueda va solo al geocodificador.",footer:"Los pronósticos son valores de modelos y cambian al actualizarse. Sigue a tu servicio local para avisos.",today:"Hoy",tomorrow:"Mañana",summary:"{cond}, {temp}, sensación {feels}; hoy {lo}~{hi}, precipitación 2 h {rain}, viento {wind}.",good:"Bueno",fair:"Regular",poor:"Malo",lvlLow:"Bajo",lvlMid:"Medio",lvlHigh:"Alto",cloth1:"Abrigo grueso + capas",cloth2:"Abrigo grueso",cloth3:"Abrigo + manga larga",cloth4:"Chaqueta ligera / manga larga",cloth5:"Manga corta",cloth6:"Manga corta + protección solar",washGood:"Bueno para lavar el coche",washBad:"No conviene lavar el coche",uv1:"Sin protección especial",uv2:"Usa protector solar",uv3:"Protector + gorra",uv4:"Evita el mediodía al aire libre",cond_clear:"Despejado",cond_mostly:"Casi despejado",cond_partly:"Parcialmente nublado",cond_overcast:"Cubierto",cond_fog:"Niebla",cond_drizzle:"Llovizna",cond_rainL:"Lluvia ligera",cond_rain:"Lluvia",cond_rainH:"Lluvia fuerte",cond_freeze:"Lluvia helada",cond_snowL:"Nieve ligera",cond_snow:"Nieve",cond_snowH:"Nieve fuerte",cond_shower:"Chubascos",cond_thunder:"Tormenta",cond_hail:"Tormenta con granizo",cond_unknown:"Desconocido",moon0:"Luna nueva",moon1:"Creciente",moon2:"Cuarto creciente",moon3:"Gibosa creciente",moon4:"Luna llena",moon5:"Gibosa menguante",moon6:"Cuarto menguante",moon7:"Menguante",dirN:"N",dirNE:"NE",dirE:"E",dirSE:"SE",dirS:"S",dirSW:"SO",dirW:"O",dirNW:"NO"};
+I18N.fr={title:"Météo réelle",searchPh:"Rechercher une ville, ex. Paris / Beijing / Denver",locate:"Ma position",locating:"Localisation…",geoFail:"Position refusée ou échouée. Recherche manuelle : tout fonctionne.",geoNo:"Ce navigateur n'a pas de géolocalisation.",searchFail:"Recherche échouée",noCity:"Ville introuvable. Essayez un autre nom.",loading:"Chargement de la météo…",loadFail:"Sources principale et de secours indisponibles. Aucune vieille donnée affichée.",degraded:"Open-Meteo indisponible ; secours MET Norway, prévisions de base seulement.",share:"Partager le lien",copied:"Lien copié (coordonnées arrondies, langue/unités).",shareFail:"Copie impossible ; copiez depuis la barre d'adresse.",now:"Maintenant",feels:"Ressenti",todayRange:"Aujourd'hui",humidity:"Humidité",wind:"Vent",gust:"Rafales",pressure:"Pression",precipNow:"Précipitations actuelles",cloud:"Nébulosité",dew:"Point de rosée",visibility:"Visibilité",uvNow:"UV actuel",uvMax:"Pic UV",sunrise:"Lever du soleil",sunset:"Coucher du soleil",daylight:"Durée du jour",moon:"Phase lunaire",illum:"Éclairement",alerts:"Alertes officielles",alertsNoneUS:"NWS (États-Unis) consulté : aucune alerte active.",alertsNoneMatched:"{n} alertes CMA (Chine) consultées ; aucune correspondance par nom. Des omissions sont possibles.",alertsUnavailable:"Aucune source officielle d'alertes lisible connectée pour cette région. Cela ne veut pas dire aucune alerte.",alertsEu:"Le flux public Meteoalarm n'autorise pas la lecture inter-sites du navigateur ; impossible à afficher ici. Cela ne veut pas dire aucune alerte.",alertsLink:"Ouvrir Meteoalarm",expires:"jusqu'à",next2h:"Précipitations 2 prochaines h (15 min)",next2hNote:"Chaque barre = précipitations de ces 15 minutes.",dry2h:"Aucune précipitation prévue sous 2 heures.",next24h:"24 prochaines heures",days:"16 prochains jours",precipProb:"Prob. précipitations",air:"Qualité de l'air",aqiUS:"AQI US",aqiEU:"AQI européen",pollen:"Pollen (grains/m³)",noData:"Pas de données pour ce lieu.",sourceFail:"Source de cette section indisponible.",models:"Comparaison de modèles et fiabilité",reliability:"Fiabilité",high:"Élevée",medium:"Moyenne",low:"Faible",spread:"Écart des max 24 h entre modèles",modelNote:"ECMWF / GFS / ICON sur un graphique. Plus l'écart est grand, moins c'est fiable.",climate:"Comparé au climat normal",climateNote:"Par rapport à la moyenne 1991–2020 de cette date ±7 jours (réanalyse ERA5, {n} jours).",hotter:"au-dessus de la normale",colder:"sous la normale",nearNormal:"Proche de la normale",extremeHot:"Très chaud : attention à la chaleur",extremeCold:"Très froid : couvrez-vous",life:"Indices de vie",clothing:"Tenue",carwash:"Lavage auto",sport:"Sport",cold:"Risque de rhume",uvProtect:"Protection UV",rules:"Règles (dérivation transparente, non officielle)",rulesText:"Tenue selon le ressenti ; lavage selon probabilité et quantité de pluie aujourd'hui+demain ; sport selon température, pluie, vent, AQI ; rhume selon baisse de demain, humidité, vent (heuristique, pas un avis médical) ; UV selon le pic du jour.",radar:"Radar de précipitations",radarNote:"Tuiles RainViewer, seule image tierce. Pas de fond de carte pour la confidentialité ; croix rouge = lieu (arrondi). Chargement après tap ; le serveur verra votre IP et zone approximative.",loadRadar:"Charger le radar",radarFrame:"Heure de l'image",placeTime:"Heure du lieu",yourTime:"Votre heure",coords:"Coordonnées (arrondies)",elevation:"Altitude",timezone:"Fuseau horaire",dataTime:"Heure des données",source:"Source",privacy:"Confidentialité : position demandée uniquement au tap ; coordonnées arrondies à 0,1° (ville) dans le navigateur avant envoi, les exactes ne sortent jamais. Pas de compte, suivi, cookies ni pub ; rien n'est stocké localement. Le texte de recherche va uniquement au géocodeur.",footer:"Prévisions = valeurs de modèles, évoluent à chaque mise à jour. Suivez votre service local pour les alertes.",today:"Aujourd'hui",tomorrow:"Demain",summary:"{cond}, {temp}, ressenti {feels} ; aujourd'hui {lo}~{hi}, précipitations 2 h {rain}, vent {wind}.",good:"Bon",fair:"Moyen",poor:"Mauvais",lvlLow:"Bas",lvlMid:"Moyen",lvlHigh:"Élevé",cloth1:"Grosse doudoune + couches",cloth2:"Manteau épais",cloth3:"Manteau + manches longues",cloth4:"Veste légère / manches longues",cloth5:"Manches courtes",cloth6:"Manches courtes + protection solaire",washGood:"Bon pour laver la voiture",washBad:"Pas bon pour laver la voiture",uv1:"Pas de protection spéciale",uv2:"Crème solaire",uv3:"Crème + chapeau",uv4:"Éviter le midi dehors",cond_clear:"Dégagé",cond_mostly:"Presque dégagé",cond_partly:"Partiellement nuageux",cond_overcast:"Couvert",cond_fog:"Brouillard",cond_drizzle:"Bruine",cond_rainL:"Pluie légère",cond_rain:"Pluie",cond_rainH:"Forte pluie",cond_freeze:"Pluie verglaçante",cond_snowL:"Neige légère",cond_snow:"Neige",cond_snowH:"Forte neige",cond_shower:"Averses",cond_thunder:"Orage",cond_hail:"Orage avec grêle",cond_unknown:"Inconnu",moon0:"Nouvelle lune",moon1:"Premier croissant",moon2:"Premier quartier",moon3:"Gibbeuse croissante",moon4:"Pleine lune",moon5:"Gibbeuse décroissante",moon6:"Dernier quartier",moon7:"Dernier croissant",dirN:"N",dirNE:"NE",dirE:"E",dirSE:"SE",dirS:"S",dirSW:"SO",dirW:"O",dirNW:"NO"};
+I18N.de={title:"Echtes Wetter",searchPh:"Stadt suchen, z. B. Berlin / Beijing / Denver",locate:"Mein Standort",locating:"Standort wird ermittelt…",geoFail:"Standort abgelehnt oder fehlgeschlagen. Manuelle Suche: alles funktioniert.",geoNo:"Dieser Browser hat keine Geolokalisierung.",searchFail:"Stadtsuche fehlgeschlagen",noCity:"Stadt nicht gefunden. Anderen Namen versuchen.",loading:"Wetter wird geladen…",loadFail:"Haupt- und Ersatzquelle nicht verfügbar. Keine alten Daten angezeigt.",degraded:"Open-Meteo nicht verfügbar; Ersatz MET Norway, nur Basisvorhersage.",share:"Link teilen",copied:"Link kopiert (gerundete Koordinaten, Sprache/Einheiten).",shareFail:"Kopieren fehlgeschlagen; aus Adressleiste kopieren.",now:"Jetzt",feels:"Gefühlt",todayRange:"Heute",humidity:"Luftfeuchte",wind:"Wind",gust:"Böen",pressure:"Luftdruck",precipNow:"Niederschlag jetzt",cloud:"Bewölkung",dew:"Taupunkt",visibility:"Sichtweite",uvNow:"UV jetzt",uvMax:"UV-Spitze",sunrise:"Sonnenaufgang",sunset:"Sonnenuntergang",daylight:"Tageslänge",moon:"Mondphase",illum:"Beleuchtung",alerts:"Amtliche Warnungen",alertsNoneUS:"US-Wetterdienst NWS geprüft: keine aktiven Warnungen.",alertsNoneMatched:"{n} Warnungen der CMA (China) geprüft; keine Übereinstimmung per Name. Auslassungen möglich.",alertsUnavailable:"Für diese Region ist keine direkt lesbare amtliche Warnquelle angeschlossen. Das heißt nicht: keine Warnungen.",alertsEu:"Der öffentliche Meteoalarm-Feed erlaubt kein browserübergreifendes Lesen; hier nicht anzeigbar. Das heißt nicht: keine Warnungen.",alertsLink:"Meteoalarm öffnen",expires:"bis",next2h:"Niederschlag nächste 2 Std. (15 Min.)",next2hNote:"Jeder Balken = Niederschlag in diesen 15 Minuten.",dry2h:"Kein Niederschlag in den nächsten 2 Stunden erwartet.",next24h:"Nächste 24 Stunden",days:"Nächste 16 Tage",precipProb:"Niederschlagswahrscheinlichkeit",air:"Luftqualität",aqiUS:"US-AQI",aqiEU:"Europäischer AQI",pollen:"Pollen (Körner/m³)",noData:"Keine Daten für diesen Ort.",sourceFail:"Quelle dieses Abschnitts nicht verfügbar.",models:"Modellvergleich & Zuverlässigkeit",reliability:"Zuverlässigkeit",high:"Hoch",medium:"Mittel",low:"Niedrig",spread:"Modellstreuung Max. 24 Std.",modelNote:"ECMWF / GFS / ICON in einem Diagramm. Größere Streuung = weniger zuverlässig.",climate:"Vergleich zum Normalklima",climateNote:"Gegenüber Mittel 1991–2020 dieses Datums ±7 Tage (ERA5-Reanalyse, {n} Tage).",hotter:"über normal",colder:"unter normal",nearNormal:"Nahe normal",extremeHot:"Deutlich heiß: Hitze beachten",extremeCold:"Deutlich kalt: warm anziehen",life:"Lebensindizes",clothing:"Kleidung",carwash:"Autowäsche",sport:"Sport",cold:"Erkältungshinweis",uvProtect:"UV-Schutz",rules:"Regeln (transparente Ableitung, nicht amtlich)",rulesText:"Kleidung nach gefühlter Temperatur; Autowäsche nach Niederschlagswahrscheinlichkeit/-menge heute+morgen; Sport nach Temperatur, Niederschlag, Wind, AQI; Erkältung nach Abkühlung morgen, Feuchte, Wind (Heuristik, kein medizinischer Rat); UV nach heutiger Spitze.",radar:"Niederschlagsradar",radarNote:"Kacheln von RainViewer, einziges Drittbild. Keine Basiskarte aus Datenschutzgründen; rotes Kreuz = Ort (gerundet). Lädt erst nach Tippen; Server sieht IP und ungefähre Region.",loadRadar:"Radar laden",radarFrame:"Bildzeit",placeTime:"Ortszeit",yourTime:"Ihre Zeit",coords:"Koordinaten (gerundet)",elevation:"Höhe",timezone:"Zeitzone",dataTime:"Datenzeit",source:"Quelle",privacy:"Datenschutz: Standort nur auf Tippen; Koordinaten werden im Browser auf 0,1° (Stadt) gerundet, bevor sie gesendet werden, exakte verlassen ihn nie. Kein Konto, Tracking, Cookies oder Werbung; nichts wird lokal gespeichert. Suchtext geht nur an den Geocoder.",footer:"Vorhersagen sind Modellwerte und ändern sich mit Updates. Warnungen: lokaler Wetterdienst maßgeblich.",today:"Heute",tomorrow:"Morgen",summary:"{cond}, {temp}, gefühlt {feels}; heute {lo}~{hi}, Niederschlag 2 Std. {rain}, Wind {wind}.",good:"Gut",fair:"Mittel",poor:"Schlecht",lvlLow:"Niedrig",lvlMid:"Mittel",lvlHigh:"Hoch",cloth1:"Dicke Daunenjacke + Schichten",cloth2:"Dicker Mantel",cloth3:"Mantel + lange Ärmel",cloth4:"Leichte Jacke / lange Ärmel",cloth5:"Kurze Ärmel",cloth6:"Kurze Ärmel + Sonnenschutz",washGood:"Gut für Autowäsche",washBad:"Nicht gut für Autowäsche",uv1:"Kein besonderer Schutz",uv2:"Sonnencreme",uv3:"Creme + Hut",uv4:"Mittags draußen meiden",cond_clear:"Klar",cond_mostly:"Meist klar",cond_partly:"Teilweise bewölkt",cond_overcast:"Bedeckt",cond_fog:"Nebel",cond_drizzle:"Nieselregen",cond_rainL:"Leichter Regen",cond_rain:"Regen",cond_rainH:"Starkregen",cond_freeze:"Gefrierender Regen",cond_snowL:"Leichter Schnee",cond_snow:"Schnee",cond_snowH:"Starker Schnee",cond_shower:"Schauer",cond_thunder:"Gewitter",cond_hail:"Gewitter mit Hagel",cond_unknown:"Unbekannt",moon0:"Neumond",moon1:"Zunehmende Sichel",moon2:"Erstes Viertel",moon3:"Zunehmend, fast voll",moon4:"Vollmond",moon5:"Abnehmend, fast voll",moon6:"Letztes Viertel",moon7:"Abnehmende Sichel",dirN:"N",dirNE:"NO",dirE:"O",dirSE:"SO",dirS:"S",dirSW:"SW",dirW:"W",dirNW:"NW"};
+I18N.ru={title:"Настоящая погода",searchPh:"Поиск города, напр. Москва / Beijing / Denver",locate:"Моё местоположение",locating:"Определение места…",geoFail:"Геолокация отклонена или не удалась. Ручной поиск — всё работает.",geoNo:"В этом браузере нет геолокации.",searchFail:"Поиск города не удался",noCity:"Город не найден. Попробуйте другое название.",loading:"Загрузка погоды…",loadFail:"Основной и резервный источники недоступны. Старые данные не показываются.",degraded:"Open-Meteo недоступен; резерв MET Norway, только базовый прогноз.",share:"Поделиться ссылкой",copied:"Ссылка скопирована (округлённые координаты, язык/единицы).",shareFail:"Не удалось скопировать; скопируйте из адресной строки.",now:"Сейчас",feels:"Ощущается",todayRange:"Сегодня",humidity:"Влажность",wind:"Ветер",gust:"Порывы",pressure:"Давление",precipNow:"Осадки сейчас",cloud:"Облачность",dew:"Точка росы",visibility:"Видимость",uvNow:"УФ сейчас",uvMax:"Пик УФ",sunrise:"Восход",sunset:"Закат",daylight:"Длина дня",moon:"Фаза Луны",illum:"Освещённость",alerts:"Официальные предупреждения",alertsNoneUS:"Проверено NWS США: активных предупреждений нет.",alertsNoneMatched:"Проверено {n} предупреждений CMA (Китай); по названию совпадений нет. Возможны пропуски.",alertsUnavailable:"Для этого региона нет подключённого напрямую читаемого официального источника предупреждений. Это не значит, что предупреждений нет.",alertsEu:"Публичный фид Meteoalarm не разрешает межсайтовое чтение браузером; здесь показать нельзя. Это не значит, что предупреждений нет.",alertsLink:"Открыть Meteoalarm",expires:"до",next2h:"Осадки на 2 часа (15 мин)",next2hNote:"Каждый столбик — осадки за эти 15 минут.",dry2h:"Осадков в ближайшие 2 часа не ожидается.",next24h:"Ближайшие 24 часа",days:"Ближайшие 16 дней",precipProb:"Вероятность осадков",air:"Качество воздуха",aqiUS:"AQI США",aqiEU:"Европейский AQI",pollen:"Пыльца (зёрен/м³)",noData:"Нет данных для этого места.",sourceFail:"Источник этого раздела недоступен.",models:"Сравнение моделей и надёжность",reliability:"Надёжность",high:"Высокая",medium:"Средняя",low:"Низкая",spread:"Разброс моделей, макс. за 24 ч",modelNote:"ECMWF / GFS / ICON на одном графике. Больше разброс — ниже надёжность.",climate:"Сравнение с обычным климатом",climateNote:"Относительно среднего 1991–2020 для этой даты ±7 дней (реанализ ERA5, {n} дней).",hotter:"выше нормы",colder:"ниже нормы",nearNormal:"Близко к норме",extremeHot:"Заметно жарко: берегитесь жары",extremeCold:"Заметно холодно: одевайтесь теплее",life:"Жизненные индексы",clothing:"Одежда",carwash:"Мойка авто",sport:"Спорт",cold:"Риск простуды",uvProtect:"Защита от УФ",rules:"Правила (прозрачный вывод, не официальные индексы)",rulesText:"Одежда по ощущаемой температуре; мойка по вероятности и количеству осадков сегодня+завтра; спорт по температуре, осадкам, ветру, AQI; простуда по завтрашнему похолоданию, влажности, ветру (эвристика, не медсовет); УФ по сегодняшнему пику.",radar:"Радар осадков",radarNote:"Тайлы RainViewer — единственная сторонняя картинка. Базовой карты нет ради приватности; красный крест — место (округлённо). Загружается после нажатия; сервер увидит IP и примерный район.",loadRadar:"Загрузить радар",radarFrame:"Время кадра",placeTime:"Время места",yourTime:"Ваше время",coords:"Координаты (округл.)",elevation:"Высота",timezone:"Часовой пояс",dataTime:"Время данных",source:"Источник",privacy:"Приватность: местоположение запрашивается только по нажатию; координаты округляются до 0,1° (город) в браузере до отправки, точные никогда не выходят. Без аккаунта, трекинга, cookie и рекламы; локально ничего не сохраняется. Текст поиска идёт только геокодеру.",footer:"Прогнозы — значения моделей, меняются с обновлениями. Предупреждения — по местной службе.",today:"Сегодня",tomorrow:"Завтра",summary:"{cond}, {temp}, ощущается {feels}; сегодня {lo}~{hi}, осадки за 2 ч {rain}, ветер {wind}.",good:"Хорошо",fair:"Средне",poor:"Плохо",lvlLow:"Низкий",lvlMid:"Средний",lvlHigh:"Высокий",cloth1:"Тёплый пуховик + слои",cloth2:"Тёплое пальто",cloth3:"Пальто + длинный рукав",cloth4:"Лёгкая куртка / длинный рукав",cloth5:"Короткий рукав",cloth6:"Короткий рукав + защита от солнца",washGood:"Подходит для мойки авто",washBad:"Не подходит для мойки авто",uv1:"Особой защиты не нужно",uv2:"Солнцезащитный крем",uv3:"Крем + головной убор",uv4:"Избегать полудня на улице",cond_clear:"Ясно",cond_mostly:"Преимущественно ясно",cond_partly:"Переменная облачность",cond_overcast:"Пасмурно",cond_fog:"Туман",cond_drizzle:"Морось",cond_rainL:"Слабый дождь",cond_rain:"Дождь",cond_rainH:"Сильный дождь",cond_freeze:"Ледяной дождь",cond_snowL:"Слабый снег",cond_snow:"Снег",cond_snowH:"Сильный снег",cond_shower:"Ливни",cond_thunder:"Гроза",cond_hail:"Гроза с градом",cond_unknown:"Неизвестно",moon0:"Новолуние",moon1:"Растущий серп",moon2:"Первая четверть",moon3:"Растущая выпуклая",moon4:"Полнолуние",moon5:"Убывающая выпуклая",moon6:"Последняя четверть",moon7:"Убывающий серп",dirN:"С",dirNE:"СВ",dirE:"В",dirSE:"ЮВ",dirS:"Ю",dirSW:"ЮЗ",dirW:"З",dirNW:"СЗ"};
+I18N.ar={title:"طقس حقيقي",searchPh:"ابحث عن مدينة، مثل: الرياض / Beijing / Denver",locate:"موقعي",locating:"جارٍ تحديد الموقع…",geoFail:"رُفض الموقع أو فشل. البحث اليدوي يعمل بكامل الميزات.",geoNo:"هذا المتصفح لا يدعم تحديد الموقع.",searchFail:"فشل بحث المدينة",noCity:"لم يتم العثور على المدينة. جرّب اسمًا آخر.",loading:"جارٍ تحميل الطقس…",loadFail:"المصدر الرئيسي والاحتياطي غير متاحين. لا تُعرض بيانات قديمة.",degraded:"Open-Meteo غير متاح؛ تم التبديل إلى الاحتياطي MET Norway، توقعات أساسية فقط.",share:"مشاركة الرابط",copied:"تم نسخ الرابط (إحداثيات مقرّبة واللغة/الوحدات فقط).",shareFail:"فشل النسخ؛ انسخ من شريط العنوان.",now:"الآن",feels:"يُحسّ كأنه",todayRange:"اليوم",humidity:"الرطوبة",wind:"الرياح",gust:"الهبّات",pressure:"الضغط",precipNow:"الهطول الآن",cloud:"الغيوم",dew:"نقطة الندى",visibility:"الرؤية",uvNow:"الأشعة فوق البنفسجية الآن",uvMax:"ذروة الأشعة",sunrise:"الشروق",sunset:"الغروب",daylight:"طول النهار",moon:"طور القمر",illum:"الإضاءة",alerts:"تنبيهات رسمية",alertsNoneUS:"تم فحص NWS الأمريكية: لا تنبيهات نشطة.",alertsNoneMatched:"تم فحص {n} تنبيهًا من CMA الصينية؛ لا تطابق بالاسم. قد تفوت بعض التنبيهات.",alertsUnavailable:"لا يوجد مصدر تنبيهات رسمي قابل للقراءة مباشرة لهذه المنطقة. لا يعني ذلك عدم وجود تنبيهات.",alertsEu:"خلاصة Meteoalarm العامة لا تسمح بقراءة المتصفح عبر المواقع؛ لا يمكن عرضها هنا. لا يعني ذلك عدم وجود تنبيهات.",alertsLink:"فتح Meteoalarm",expires:"حتى",next2h:"هطول الساعتين القادمتين (15 دقيقة)",next2hNote:"كل عمود هو هطول تلك الـ15 دقيقة.",dry2h:"لا هطول متوقع خلال ساعتين.",next24h:"الـ24 ساعة القادمة",days:"الـ16 يومًا القادمة",precipProb:"احتمال الهطول",air:"جودة الهواء",aqiUS:"AQI الأمريكي",aqiEU:"AQI الأوروبي",pollen:"حبوب اللقاح (حبة/م³)",noData:"لا بيانات لهذا المكان.",sourceFail:"مصدر هذا القسم غير متاح.",models:"مقارنة النماذج والموثوقية",reliability:"الموثوقية",high:"عالية",medium:"متوسطة",low:"منخفضة",spread:"تشتت النماذج لعظمى 24 ساعة",modelNote:"ECMWF / GFS / ICON في رسم واحد. تشتت أكبر يعني موثوقية أقل.",climate:"مقارنة بالمناخ المعتاد",climateNote:"مقابل متوسط 1991–2020 لهذا التاريخ ±7 أيام (إعادة تحليل ERA5، {n} يومًا).",hotter:"أعلى من المعتاد",colder:"أدنى من المعتاد",nearNormal:"قريب من المعتاد",extremeHot:"حار بشكل ملحوظ: احذر الحر",extremeCold:"بارد بشكل ملحوظ: ارتدِ دافئًا",life:"مؤشرات الحياة",clothing:"الملابس",carwash:"غسل السيارة",sport:"الرياضة",cold:"تلميح خطر البرد",uvProtect:"الحماية من الأشعة",rules:"القواعد (اشتقاق شفاف، ليست مؤشرات رسمية)",rulesText:"الملابس حسب الإحساس الحراري؛ غسل السيارة حسب احتمال وكمية هطول اليوم+غدًا؛ الرياضة حسب الحرارة والهطول والرياح وAQI؛ البرد حسب انخفاض غدًا والرطوبة والرياح (قاعدة تقريبية، ليست نصيحة طبية)؛ الأشعة حسب ذروة اليوم.",radar:"رادار الهطول",radarNote:"بلاطات RainViewer، الصورة الخارجية الوحيدة. لا خريطة أساس للخصوصية؛ الصليب الأحمر هو المكان (مقرّب). يُحمّل بعد النقر؛ سيرى الخادم IP والمنطقة التقريبية.",loadRadar:"تحميل الرادار",radarFrame:"وقت الإطار",placeTime:"وقت المكان",yourTime:"وقتك",coords:"الإحداثيات (مقرّبة)",elevation:"الارتفاع",timezone:"المنطقة الزمنية",dataTime:"وقت البيانات",source:"المصدر",privacy:"الخصوصية: يُطلب الموقع عند النقر فقط؛ تُقرّب الإحداثيات إلى 0.1° (مستوى المدينة) داخل المتصفح قبل الإرسال، والدقيقة لا تخرج أبدًا. بلا حساب أو تتبع أو كوكيز أو إعلانات؛ لا يُحفظ شيء محليًا. نص البحث يذهب فقط إلى مصدر الترميز الجغرافي.",footer:"التوقعات قيم نماذج وتتغير مع التحديثات. اتبع جهتك المحلية للتنبيهات.",today:"اليوم",tomorrow:"غدًا",summary:"{cond}، {temp}، يُحسّ {feels}؛ اليوم {lo}~{hi}، هطول ساعتين {rain}، رياح {wind}.",good:"جيد",fair:"متوسط",poor:"سيئ",lvlLow:"منخفض",lvlMid:"متوسط",lvlHigh:"عالٍ",cloth1:"معطف سميك + طبقات",cloth2:"معطف سميك",cloth3:"معطف + أكمام طويلة",cloth4:"جاكيت خفيف / أكمام طويلة",cloth5:"أكمام قصيرة",cloth6:"أكمام قصيرة + حماية شمس",washGood:"مناسب لغسل السيارة",washBad:"غير مناسب لغسل السيارة",uv1:"لا حماية خاصة",uv2:"واقي شمس",uv3:"واقي + قبعة",uv4:"تجنب ظهرًا في الخارج",cond_clear:"صافٍ",cond_mostly:"صافٍ غالبًا",cond_partly:"غائم جزئيًا",cond_overcast:"غائم",cond_fog:"ضباب",cond_drizzle:"رذاذ",cond_rainL:"مطر خفيف",cond_rain:"مطر",cond_rainH:"مطر غزير",cond_freeze:"مطر متجمد",cond_snowL:"ثلج خفيف",cond_snow:"ثلج",cond_snowH:"ثلج كثيف",cond_shower:"زخات",cond_thunder:"عاصفة رعدية",cond_hail:"عاصفة مع بَرَد",cond_unknown:"غير معروف",moon0:"محاق",moon1:"هلال متزايد",moon2:"تربيع أول",moon3:"أحدب متزايد",moon4:"بدر",moon5:"أحدب متناقص",moon6:"تربيع أخير",moon7:"هلال متناقص",dirN:"شمال",dirNE:"شمال شرق",dirE:"شرق",dirSE:"جنوب شرق",dirS:"جنوب",dirSW:"جنوب غرب",dirW:"غرب",dirNW:"شمال غرب"};
+const LOCALE={zh:"zh-CN",en:"en-US",ja:"ja-JP",ko:"ko-KR",es:"es-ES",fr:"fr-FR",de:"de-DE",ru:"ru-RU",ar:"ar-EG"};
+const EU_CC=new Set("AT BE BG HR CY CZ DK EE FI FR DE EL HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE NO IS CH GB AL AD BA ME MK MD RS UA BY".split(" "));
+const LANG_BY_CC={CN:"zh",TW:"zh",HK:"zh",MO:"zh",SG:"zh",JP:"ja",KR:"ko",ES:"es",MX:"es",AR:"es",CO:"es",CL:"es",PE:"es",VE:"es",FR:"fr",BE:"fr",CH:"de",DE:"de",AT:"de",RU:"ru",BY:"ru",KZ:"ru",SA:"ar",AE:"ar",EG:"ar",IQ:"ar",JO:"ar",LB:"ar",SY:"ar",YE:"ar",OM:"ar",QA:"ar",KW:"ar",BH:"ar",DZ:"ar",MA:"ar",TN:"ar",LY:"ar",SD:"ar"};
+let S={sourceName:"Open-Meteo",tzNote:"",lat:39.9,lon:116.4,name:"北京",admin:"北京市 · 中国",cc:"CN",lang:"zh",units:"metric",langManual:false,unitsManual:false,token:0,data:null};
+const t=(k,v)=>{let s=(I18N[S.lang]&&I18N[S.lang][k])||I18N.en[k]||k;if(v)for(const x in v)s=s.replace("{"+x+"}",v[x]);return s;};
+const WMO={0:["cond_clear","☀️"],1:["cond_mostly","🌤️"],2:["cond_partly","⛅"],3:["cond_overcast","☁️"],45:["cond_fog","🌫️"],48:["cond_fog","🌫️"],51:["cond_drizzle","🌦️"],53:["cond_drizzle","🌦️"],55:["cond_drizzle","🌦️"],56:["cond_freeze","🌦️"],57:["cond_freeze","🌦️"],61:["cond_rainL","🌧️"],63:["cond_rain","🌧️"],65:["cond_rainH","🌧️"],66:["cond_freeze","🌧️"],67:["cond_freeze","🌧️"],71:["cond_snowL","🌨️"],73:["cond_snow","🌨️"],75:["cond_snowH","❄️"],77:["cond_snowL","🌨️"],80:["cond_shower","🌦️"],81:["cond_shower","🌧️"],82:["cond_rainH","⛈️"],85:["cond_snowL","🌨️"],86:["cond_snow","❄️"],95:["cond_thunder","⛈️"],96:["cond_hail","⛈️"],99:["cond_hail","⛈️"]};
+const condOf=c=>{const w=WMO[c]||["cond_unknown","🌡️"];return{label:t(w[0]),icon:w[1]};};
+const T=v=>v==null||isNaN(v)?"—":(S.units==="imperial"?Math.round(v*9/5+32)+"°F":r1(v)+"°C");
+const Ti=v=>v==null||isNaN(v)?"—":(S.units==="imperial"?Math.round(v*9/5+32)+"°":Math.round(v)+"°");
+const W=v=>v==null||isNaN(v)?"—":(S.units==="imperial"?r1(v*0.621371)+" mph":r1(v)+" km/h");
+const P=v=>v==null||isNaN(v)?"—":(S.units==="imperial"?r1(v/25.4*100)/100+" in":r1(v)+" mm");
+const PR=v=>v==null||isNaN(v)?"—":(S.units==="imperial"?(Math.round(v*0.02953*100)/100)+" inHg":Math.round(v)+" hPa");
+const VIS=v=>v==null||isNaN(v)?"—":(S.units==="imperial"?r1(v/1609.34)+" mi":r1(v/1000)+" km");
+const dirOf=d=>{if(d==null)return"";const k=["dirN","dirNE","dirE","dirSE","dirS","dirSW","dirW","dirNW"];return t(k[Math.round(d/45)%8]);};
+function showErr(m){const e=$("err");e.textContent=m||"";e.style.display=m?"block":"none";}
+async function fetchJSON(url,ms){const c=new AbortController();const id=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch(url,{signal:c.signal,referrerPolicy:"no-referrer",credentials:"omit"});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json();}finally{clearTimeout(id);}}
+function tzOffsetMs(epoch,tz){try{const p=new Intl.DateTimeFormat("en-US",{timeZone:tz,hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(new Date(epoch));const o={};p.forEach(x=>o[x.type]=x.value);const asUTC=Date.UTC(+o.year,+o.month-1,+o.day,(+o.hour)%24,+o.minute,+o.second);return asUTC-epoch;}catch(e){return 0;}}
+function wallToEpoch(wall,tz,offsetSec){const m=String(wall).match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);if(!m)return null;const asUTC=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);if(tz){let ep=asUTC-tzOffsetMs(asUTC,tz);ep=asUTC-tzOffsetMs(ep,tz);return ep;}return asUTC-(offsetSec||0)*1000;}
+function fmtTime(epoch,tz){if(epoch==null)return"—";try{return new Intl.DateTimeFormat(LOCALE[S.lang],{timeZone:tz||undefined,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(epoch));}catch(e){return new Date(epoch).toLocaleString();}}
+function moonInfo(epoch){const syn=29.530588853;const known=Date.UTC(2000,0,6,18,14);let age=((epoch-known)/86400000)%syn;if(age<0)age+=syn;const illum=(1-Math.cos(2*Math.PI*age/syn))/2;const idx=Math.floor(((age/syn)*8)+0.5)%8;const icons=["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"];return{label:t("moon"+idx),icon:icons[idx],illum:Math.round(illum*100)};}
+function syncURL(){const u=new URL(location.href);u.searchParams.set("lat",S.lat);u.searchParams.set("lon",S.lon);u.searchParams.set("name",S.name);if(S.admin)u.searchParams.set("admin",S.admin);else u.searchParams.delete("admin");if(S.cc)u.searchParams.set("cc",S.cc);u.searchParams.set("lang",S.lang);u.searchParams.set("units",S.units);history.replaceState(null,"",u);}
+function applyLang(){document.documentElement.lang=LOCALE[S.lang];document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";$("title").textContent="🌤️ "+t("title");document.title=t("title")+" · Real Weather";$("q").placeholder=t("searchPh");$("geo").textContent="📍 "+t("locate");$("share").textContent="🔗 "+t("share");$("units").textContent=S.units==="imperial"?"°F / mph":"°C / km/h";$("lang").value=S.lang;$("foot").innerHTML=esc(t("privacy"))+"<br>"+esc(t("footer"));}
+function svgLine(series,labels,w,h,colors){ // series: [{vals:[],color}]
+  const all=series.flatMap(s=>s.vals.filter(v=>v!=null));if(!all.length)return '<p class="nodata">'+esc(t("noData"))+"</p>";
+  let lo=Math.min(...all),hi=Math.max(...all);if(hi-lo<2){hi+=1;lo-=1;}
+  const pad=28,iw=w-pad*2,ih=h-44;
+  const X=i=>pad+iw*i/(Math.max(labels.length-1,1)),Y=v=>12+ih*(1-(v-lo)/(hi-lo));
+  let out='<svg viewBox="0 0 '+w+" "+h+'" role="img">';
+  out+='<text x="2" y="16" fill="currentColor" font-size="11" opacity=".7">'+esc(Ti(hi))+'</text><text x="2" y="'+(12+ih)+'" fill="currentColor" font-size="11" opacity=".7">'+esc(Ti(lo))+"</text>";
+  series.forEach(s=>{let pts="";s.vals.forEach((v,i)=>{if(v!=null)pts+=X(i).toFixed(1)+","+Y(v).toFixed(1)+" ";});out+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2.5" points="'+pts+'"/>';});
+  labels.forEach((lb,i)=>{if(i%3===0||i===labels.length-1)out+='<text x="'+X(i)+'" y="'+(h-6)+'" fill="currentColor" font-size="11" text-anchor="middle" opacity=".75">'+esc(lb)+"</text>";});
+  return out+"</svg>";
 }
-let timer;
+function renderMain(d){
+  const c=d.current,cond=condOf(c.weather_code);
+  const mins=d.daily.temperature_2m_min,maxs=d.daily.temperature_2m_max;
+  const nowEpoch=wallToEpoch(c.time,d.timezone,d.utc_offset_seconds);
+  const moon=moonInfo(nowEpoch||Date.now());
+  // hourly start index
+  let hi=d.hourly.time.findIndex(x=>x>=c.time.slice(0,13)+":00");if(hi<0)hi=0;
+  const hIdx=[];for(let i=hi;i<Math.min(hi+24,d.hourly.time.length);i++)hIdx.push(i);
+  // minutely next 8 from now
+  let mi=0;if(d.minutely_15){mi=d.minutely_15.time.findIndex(x=>x>=c.time.slice(0,15)+"0");if(mi<0)mi=0;}
+  const mIdx=[];if(d.minutely_15)for(let i=mi;i<Math.min(mi+8,d.minutely_15.time.length);i++)mIdx.push(i);
+  const rain2h=mIdx.reduce((a,i)=>a+(d.minutely_15.precipitation[i]||0),0);
+  const summary=t("summary",{cond:cond.label,temp:T(c.temperature_2m),feels:T(c.apparent_temperature),lo:Ti(mins[0]),hi:Ti(maxs[0]),rain:P(rain2h),wind:dirOf(c.wind_direction_10m)+" "+W(c.wind_speed_10m)});
+  let hourlyCards="",hLabels=[],hTemps=[];
+  hIdx.forEach(i=>{const cc=condOf(d.hourly.weather_code[i]);const pp=d.hourly.precipitation_probability?d.hourly.precipitation_probability[i]:null;
+    hourlyCards+='<div><div class="t">'+esc(d.hourly.time[i].slice(11,16))+'</div><div class="i">'+cc.icon+"</div><b>"+esc(Ti(d.hourly.temperature_2m[i]))+'</b><div class="p">💧'+(pp==null?"—":pp+"%")+"</div></div>";
+    hLabels.push(d.hourly.time[i].slice(11,16));hTemps.push(d.hourly.temperature_2m[i]);});
+  // daily rows
+  const loAll=Math.min(...mins.filter(v=>v!=null)),hiAll=Math.max(...maxs.filter(v=>v!=null)),span=Math.max(hiAll-loAll,1);
+  let daily="";
+  d.daily.time.forEach((day,i)=>{const cc=condOf(d.daily.weather_code[i]);const dt=new Date(day+"T12:00:00Z");
+    const label=i===0?t("today"):i===1?t("tomorrow"):new Intl.DateTimeFormat(LOCALE[S.lang],{weekday:"short",timeZone:"UTC"}).format(dt);
+    const left=((mins[i]-loAll)/span*100).toFixed(1),width=Math.max((maxs[i]-mins[i])/span*100,2).toFixed(1);
+    const pp=d.daily.precipitation_probability_max?d.daily.precipitation_probability_max[i]:null;
+    daily+='<div class="row"><div class="d">'+esc(label)+" "+esc(day.slice(5))+'</div><div class="i" title="'+esc(cc.label)+'">'+cc.icon+'</div><div class="bar"><div class="fill" style="inset-inline-start:'+left+"%;width:"+width+'%"></div></div><div class="r">'+esc(Ti(mins[i]))+" / "+esc(Ti(maxs[i]))+'</div><div class="pp">💧'+(pp==null?"—":pp+"%")+"</div></div>";});
+  // minutely bars svg
+  let minSvg="";
+  if(mIdx.length){const vals=mIdx.map(i=>d.minutely_15.precipitation[i]||0);const mx=Math.max(...vals,0.5);
+    minSvg='<div class="chartbox"><svg viewBox="0 0 640 170" role="img">';
+    vals.forEach((v,j)=>{const bw=640/vals.length,bh=110*v/mx;minSvg+='<rect x="'+(j*bw+8)+'" y="'+(130-bh)+'" width="'+(bw-16)+'" height="'+Math.max(bh,2)+'" rx="4" fill="#4db2ff"/><text x="'+(j*bw+bw/2)+'" y="'+(122-bh)+'" fill="currentColor" font-size="11" text-anchor="middle">'+esc(P(v))+'</text><text x="'+(j*bw+bw/2)+'" y="152" fill="currentColor" font-size="11" text-anchor="middle" opacity=".75">'+esc(d.minutely_15.time[mIdx[j]].slice(11,16))+"</text>";});
+    minSvg+="</svg></div>"+(rain2h<0.05?'<p class="nodata">'+esc(t("dry2h"))+"</p>":"")+'<p class="sub">'+esc(t("next2hNote"))+"</p>";
+  } else minSvg='<p class="nodata">'+esc(t("noData"))+"</p>";
+  const uvNow=d.hourly.uv_index&&hIdx.length?d.hourly.uv_index[hIdx[0]]:null;
+  const dew=d.hourly.dew_point_2m&&hIdx.length?d.hourly.dew_point_2m[hIdx[0]]:null;
+  const vis=d.hourly.visibility&&hIdx.length?d.hourly.visibility[hIdx[0]]:null;
+  const daylight=d.daily.daylight_duration?d.daily.daylight_duration[0]:null;
+  const dl=daylight?Math.floor(daylight/3600)+"h "+Math.round(daylight%3600/60)+"m":"—";
+  const sr=d.daily.sunrise&&d.daily.sunrise[0]?d.daily.sunrise[0].slice(11,16):"—",ss=d.daily.sunset&&d.daily.sunset[0]?d.daily.sunset[0].slice(11,16):"—";
+  $("app").innerHTML=
+  '<section class="card" id="alertsCard"><h2>⚠️ '+esc(t("alerts"))+'</h2><div id="alerts"><p class="nodata">'+esc(t("loading"))+"</p></div></section>"
+  +'<section class="card"><div class="city">'+esc(S.name)+(S.admin?' <span style="font-weight:400;font-size:14px;opacity:.85">'+esc(S.admin)+"</span>":"")+"</div>"
+  +'<div class="sub">'+esc(t("coords"))+" "+S.lat.toFixed(1)+"°, "+S.lon.toFixed(1)+"° · "+esc(t("elevation"))+" "+Math.round(d.elevation)+" m · "+esc(t("timezone"))+" "+esc(d.timezone)+" ("+esc(d.timezone_abbreviation||"")+")<br>"
+  +esc(t("dataTime"))+": "+esc(t("placeTime"))+" "+esc(fmtTime(nowEpoch,d.timezone))+" · "+esc(t("yourTime"))+" "+esc(fmtTime(nowEpoch))+(S.tzNote?"<br>"+esc(t("timezone"))+": "+esc(t("yourTime")):"")+"<br>"+esc(t("source"))+": "+esc(S.sourceName)+"</div>"
+  +'<div class="big"><div class="icon">'+cond.icon+'</div><div class="temp">'+esc(T(c.temperature_2m))+'</div><div><div class="cond">'+esc(cond.label)+'</div><div class="sub">'+esc(t("feels"))+" "+esc(T(c.apparent_temperature))+" · "+esc(t("todayRange"))+" "+esc(Ti(mins[0]))+" ~ "+esc(Ti(maxs[0]))+"</div></div></div>"
+  +'<p class="summary">'+esc(summary)+"</p>"
+  +'<div class="grid">'
+  +"<div><span>"+esc(t("humidity"))+"</span><b>"+(c.relative_humidity_2m??"—")+"%</b></div>"
+  +"<div><span>"+esc(t("wind"))+"</span><b>"+esc(dirOf(c.wind_direction_10m))+" "+esc(W(c.wind_speed_10m))+"</b></div>"
+  +"<div><span>"+esc(t("gust"))+"</span><b>"+esc(W(c.wind_gusts_10m))+"</b></div>"
+  +"<div><span>"+esc(t("pressure"))+"</span><b>"+esc(PR(c.surface_pressure))+"</b></div>"
+  +"<div><span>"+esc(t("precipNow"))+"</span><b>"+esc(P(c.precipitation))+"</b></div>"
+  +"<div><span>"+esc(t("cloud"))+"</span><b>"+(c.cloud_cover??"—")+"%</b></div>"
+  +"<div><span>"+esc(t("dew"))+"</span><b>"+esc(T(dew))+"</b></div>"
+  +"<div><span>"+esc(t("visibility"))+"</span><b>"+esc(VIS(vis))+"</b></div>"
+  +"<div><span>"+esc(t("uvNow"))+"</span><b>"+(uvNow==null?"—":r1(uvNow))+"</b></div>"
+  +"<div><span>"+esc(t("uvMax"))+"</span><b>"+(d.daily.uv_index_max&&d.daily.uv_index_max[0]!=null?r1(d.daily.uv_index_max[0]):"—")+"</b></div>"
+  +"<div><span>"+esc(t("sunrise"))+" / "+esc(t("sunset"))+"</span><b>"+esc(sr)+" / "+esc(ss)+"</b></div>"
+  +"<div><span>"+esc(t("daylight"))+"</span><b>"+esc(dl)+"</b></div>"
+  +"<div><span>"+esc(t("moon"))+"</span><b>"+moon.icon+" "+esc(moon.label)+"</b></div>"
+  +"<div><span>"+esc(t("illum"))+"</span><b>"+moon.illum+"%</b></div>"
+  +"</div></section>"
+  +'<section class="card"><h2>🌧️ '+esc(t("next2h"))+"</h2>"+minSvg+"</section>"
+  +'<section class="card"><h2>🕐 '+esc(t("next24h"))+'</h2><div class="chartbox">'+svgLine([{vals:hTemps,color:"#ffb347"}],hLabels,640,170)+'</div><div class="hourly">'+hourlyCards+"</div></section>"
+  +'<section class="card"><h2>📅 '+esc(t("days"))+"</h2>"+daily+"</section>"
+  +'<section class="card"><h2>🌫️ '+esc(t("air"))+'</h2><div id="air"><p class="nodata">'+esc(t("loading"))+"</p></div></section>"
+  +'<section class="card"><h2>🧭 '+esc(t("models"))+'</h2><div id="models"><p class="nodata">'+esc(t("loading"))+"</p></div></section>"
+  +'<section class="card"><h2>🌡️ '+esc(t("climate"))+'</h2><div id="climate"><p class="nodata">'+esc(t("loading"))+"</p></div></section>"
+  +'<section class="card"><h2>🧥 '+esc(t("life"))+'</h2><div id="life"></div><details><summary>'+esc(t("rules"))+"</summary><p>"+esc(t("rulesText"))+"</p></details></section>"
+  +'<section class="card"><h2>📡 '+esc(t("radar"))+'</h2><p class="sub">'+esc(t("radarNote"))+'</p><p style="margin-top:10px"><button id="loadRadar" type="button">'+esc(t("loadRadar"))+'</button></p><div id="radar" style="margin-top:12px"></div></section>';
+  renderLife(d,null);
+  const rb=$("loadRadar");if(rb)rb.onclick=()=>loadRadar();
+}
+function renderLife(d,aqi){
+  const el=$("life");if(!el)return;
+  const c=d.current,feels=c.apparent_temperature;
+  const cloth=feels<=-10?t("cloth1"):feels<=0?t("cloth2"):feels<=10?t("cloth3"):feels<=18?t("cloth4"):feels<=26?t("cloth5"):t("cloth6");
+  const pp=d.daily.precipitation_probability_max||[];const ps=d.daily.precipitation_sum||[];
+  const washBad=(pp[0]??0)>=40||(pp[1]??0)>=40||(ps[0]||0)+(ps[1]||0)>=1;
+  let sportScore=0;if(c.temperature_2m>=5&&c.temperature_2m<=28)sportScore++;if((pp[0]??100)<40)sportScore++;if(c.wind_speed_10m<30)sportScore++;if(aqi==null||aqi<=100)sportScore++;
+  const sport=sportScore>=4?t("good"):sportScore>=2?t("fair"):t("poor");
+  const drop=(d.daily.temperature_2m_max[0]??0)-(d.daily.temperature_2m_max[1]??d.daily.temperature_2m_max[0]??0);
+  let coldScore=0;if(drop>=5)coldScore+=2;else if(drop>=3)coldScore++;if(c.relative_humidity_2m<40||c.relative_humidity_2m>80)coldScore++;if(c.wind_speed_10m>=25)coldScore++;
+  const cold=coldScore>=3?t("lvlHigh"):coldScore>=1?t("lvlMid"):t("lvlLow");
+  const uv=d.daily.uv_index_max?d.daily.uv_index_max[0]:null;
+  const uvTxt=uv==null?t("noData"):uv<3?t("uv1"):uv<6?t("uv2"):uv<8?t("uv3"):t("uv4");
+  const item=(icon,label,val,why)=>'<div>'+icon+" <b>"+esc(label)+"</b><div>"+esc(val)+'</div><div class="why">'+esc(why)+"</div></div>";
+  el.innerHTML='<div class="life">'
+  +item("🧥",t("clothing"),cloth,t("feels")+" "+T(feels))
+  +item("🚗",t("carwash"),washBad?t("washBad"):t("washGood"),t("today")+" "+(pp[0]??"—")+"% · "+t("tomorrow")+" "+(pp[1]??"—")+"% · "+P((ps[0]||0)+(ps[1]||0)))
+  +item("🏃",t("sport"),sport,T(c.temperature_2m)+" · "+t("wind")+" "+W(c.wind_speed_10m)+(aqi!=null?" · AQI "+aqi:""))
+  +item("🤧",t("cold"),cold,"Δ"+r1(drop)+"°C · "+t("humidity")+" "+(c.relative_humidity_2m??"—")+"%")
+  +item("🧴",t("uvProtect"),uvTxt,t("uvMax")+" "+(uv==null?"—":r1(uv)))
+  +"</div>";
+}
+async function fillAir(token,d){
+  const el=$("air");if(!el)return;
+  try{
+    const u="https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+S.lat+"&longitude="+S.lon+"&current=us_aqi,european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide&hourly=alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&forecast_days=1&timezone=auto";
+    const a=await fetchJSON(u);if(token!==S.token)return;
+    const c=a.current||{};
+    let pollenHtml="";
+    const names={alder_pollen:"Alder",birch_pollen:"Birch",grass_pollen:"Grass",mugwort_pollen:"Mugwort",olive_pollen:"Olive",ragweed_pollen:"Ragweed"};
+    if(a.hourly){const idx=Math.max(0,a.hourly.time.findIndex(x=>x>=(c.time||"").slice(0,13)+":00"));
+      const parts=Object.keys(names).map(k=>{const v=a.hourly[k]?a.hourly[k][idx]:null;return v==null?null:names[k]+" "+r1(v);}).filter(Boolean);
+      pollenHtml=parts.length?parts.join(" · "):t("noData");}
+    el.innerHTML='<div class="grid">'
+    +"<div><span>"+esc(t("aqiUS"))+"</span><b>"+(c.us_aqi??"—")+"</b></div>"
+    +"<div><span>"+esc(t("aqiEU"))+"</span><b>"+(c.european_aqi??"—")+"</b></div>"
+    +"<div><span>PM2.5</span><b>"+(c.pm2_5==null?"—":r1(c.pm2_5)+" µg/m³")+"</b></div>"
+    +"<div><span>PM10</span><b>"+(c.pm10==null?"—":r1(c.pm10)+" µg/m³")+"</b></div>"
+    +"<div><span>O₃</span><b>"+(c.ozone==null?"—":r1(c.ozone)+" µg/m³")+"</b></div>"
+    +"<div><span>NO₂</span><b>"+(c.nitrogen_dioxide==null?"—":r1(c.nitrogen_dioxide)+" µg/m³")+"</b></div></div>"
+    +'<p class="sub" style="margin-top:10px">'+esc(t("pollen"))+": "+esc(pollenHtml)+"<br>"+esc(t("source"))+': <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener noreferrer">Open-Meteo Air Quality</a> · '+esc(c.time||"")+"</p>";
+    renderLife(d,c.us_aqi);
+  }catch(e){if(token===S.token)el.innerHTML='<p class="nodata">'+esc(t("sourceFail"))+"</p>";}
+}
+async function fillModels(token){
+  const el=$("models");if(!el)return;
+  try{
+    const u="https://api.open-meteo.com/v1/forecast?latitude="+S.lat+"&longitude="+S.lon+"&hourly=temperature_2m,precipitation&models=ecmwf_ifs025,gfs_seamless,icon_seamless&forecast_days=3&timezone=auto";
+    const m=await fetchJSON(u);if(token!==S.token)return;
+    const defs=[["ECMWF","temperature_2m_ecmwf_ifs025","precipitation_ecmwf_ifs025","#ffb347"],["GFS","temperature_2m_gfs_seamless","precipitation_gfs_seamless","#4db2ff"],["ICON","temperature_2m_icon_seamless","precipitation_icon_seamless","#7be0a3"]];
+    const nowH=new Date().toISOString().slice(0,13);
+    let start=m.hourly.time.findIndex(x=>x>=m.hourly.time[0].slice(0,10)+"T00:00");start=0;
+    // align to current local hour approx: use first 48 from index matching today's date in place tz is complex; show next 48 from now index by comparing wall strings to data current if available
+    if(S.data&&S.data.current){const i=m.hourly.time.findIndex(x=>x>=S.data.current.time.slice(0,13)+":00");if(i>=0)start=i;}
+    const labels=m.hourly.time.slice(start,start+48).map(x=>x.slice(11,16));
+    const series=defs.map(df=>({vals:(m.hourly[df[1]]||[]).slice(start,start+48),color:df[3]}));
+    const maxes=defs.map(df=>{const v=(m.hourly[df[1]]||[]).slice(start,start+24).filter(x=>x!=null);return v.length?Math.max(...v):null;});
+    const rains=defs.map(df=>{const v=(m.hourly[df[2]]||[]).slice(start,start+24).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null;});
+    const valid=maxes.filter(v=>v!=null);const spread=valid.length>1?Math.max(...valid)-Math.min(...valid):null;
+    const rel=spread==null?t("noData"):spread<=1.5?t("high"):spread<=3?t("medium"):t("low");
+    let rows=defs.map((df,i)=>'<div class="row"><div class="d"><span class="dot" style="background:'+df[3]+'"></span>'+df[0]+'</div><div style="flex:1">24h max '+esc(T(maxes[i]))+'</div><div class="r">24h '+esc(P(rains[i]))+"</div></div>").join("");
+    el.innerHTML='<div class="chartbox">'+svgLine(series,labels,640,180)+'</div>'+rows
+    +'<p class="sub" style="margin-top:8px">'+esc(t("reliability"))+": <b>"+esc(rel)+"</b> · "+esc(t("spread"))+" "+(spread==null?"—":r1(spread)+"°C")+"<br>"+esc(t("modelNote"))+"</p>";
+  }catch(e){if(token===S.token)el.innerHTML='<p class="nodata">'+esc(t("sourceFail"))+"</p>";}
+}
+async function fillClimate(token,d){
+  const el=$("climate");if(!el)return;
+  try{
+    const today=d.daily.time[0];const md=today.slice(5);
+    const u="https://archive-api.open-meteo.com/v1/archive?latitude="+S.lat+"&longitude="+S.lon+"&start_date=1991-01-01&end_date=2020-12-31&daily=temperature_2m_max,temperature_2m_min&timezone=auto";
+    const a=await fetchJSON(u,30000);if(token!==S.token)return;
+    const target=new Date("2001-"+md+"T12:00:00Z").getTime();
+    let sMax=0,sMin=0,n=0;
+    a.daily.time.forEach((day,i)=>{const dt=new Date("2001-"+day.slice(5)+"T12:00:00Z").getTime();let diff=Math.abs(dt-target)/86400000;diff=Math.min(diff,365-diff);
+      if(diff<=7&&a.daily.temperature_2m_max[i]!=null&&a.daily.temperature_2m_min[i]!=null){sMax+=a.daily.temperature_2m_max[i];sMin+=a.daily.temperature_2m_min[i];n++;}});
+    if(!n)throw new Error("no sample");
+    const avgMax=sMax/n,avgMin=sMin/n;
+    const dMax=d.daily.temperature_2m_max[0]-avgMax,dMin=d.daily.temperature_2m_min[0]-avgMin;
+    const judge=v=>Math.abs(v)<1?t("nearNormal"):v>=5?t("extremeHot"):v<=-5?t("extremeCold"):v>0?t("hotter"):t("colder");
+    el.innerHTML='<div class="grid"><div><span>'+esc(t("todayRange"))+" max</span><b>"+esc(T(d.daily.temperature_2m_max[0]))+'</b></div>'
+    +"<div><span>1991–2020 max</span><b>"+esc(T(avgMax))+"</b></div>"
+    +"<div><span>Δ max</span><b>"+(dMax>=0?"+":"")+r1(dMax)+"°C</b></div>"
+    +"<div><span>"+esc(t("todayRange"))+" min</span><b>"+esc(T(d.daily.temperature_2m_min[0]))+"</b></div>"
+    +"<div><span>1991–2020 min</span><b>"+esc(T(avgMin))+"</b></div>"
+    +"<div><span>Δ min</span><b>"+(dMin>=0?"+":"")+r1(dMin)+"°C</b></div></div>"
+    +'<p class="sub" style="margin-top:10px"><b>'+esc(judge(dMax))+"</b> · "+esc(t("climateNote",{n:n}))+"<br>"+esc(t("source"))+': <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener noreferrer">Open-Meteo Archive (ERA5)</a></p>';
+  }catch(e){if(token===S.token)el.innerHTML='<p class="nodata">'+esc(t("sourceFail"))+"</p>";}
+}
+async function fillAlerts(token){
+  const el=$("alerts");if(!el)return;
+  const cc=(S.cc||"").toUpperCase();
+  try{
+    if(cc==="US"){
+      const a=await fetchJSON("https://api.weather.gov/alerts/active?point="+S.lat+","+S.lon);if(token!==S.token)return;
+      const feats=(a.features||[]).slice(0,5);
+      if(!feats.length){el.innerHTML='<p class="nodata">✅ '+esc(t("alertsNoneUS"))+"</p>";return;}
+      el.innerHTML=feats.map(f=>{const p=f.properties||{};return '<div class="alert"><b>'+esc(p.event||"")+"</b> · "+esc(p.severity||"")+"<br>"+esc(p.headline||"")+'<br><span class="sub">'+esc(p.senderName||"NWS")+" · "+esc(t("expires"))+" "+esc(fmtTime(Date.parse(p.expires||p.ends||"")))+"</span></div>";}).join("");
+      return;
+    }
+    if(cc==="CN"){
+      const a=await fetchJSON("https://www.nmc.cn/rest/findAlarm?pageNo=1&pageSize=1000",30000);if(token!==S.token)return;
+      const list=(a.data&&a.data.page&&a.data.page.list)||[];
+      const tokens=[S.name,S.admin].join(" ").split(/[\s·,，/]+/).map(x=>x.replace(/(省|市|自治区|特别行政区|地区|自治州|县|区)$/,"")).filter(x=>x.length>=2);
+      const hits=list.filter(x=>tokens.some(tok=>x.title&&x.title.includes(tok))).slice(0,10);
+      if(!hits.length){el.innerHTML='<p class="nodata">'+esc(t("alertsNoneMatched",{n:list.length}))+"</p>";return;}
+      el.innerHTML=hits.map(x=>'<div class="alert"><a href="https://www.nmc.cn'+esc(x.url||"")+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+'</a><br><span class="sub">'+esc(x.issuetime||"")+" · 中央气象台</span></div>").join("");
+      return;
+    }
+    if(EU_CC.has(cc)){
+      el.innerHTML='<p class="nodata">'+esc(t("alertsEu"))+' <a href="https://meteoalarm.org/en/live/" target="_blank" rel="noopener noreferrer">'+esc(t("alertsLink"))+"</a></p>";return;
+    }
+    el.innerHTML='<p class="nodata">'+esc(t("alertsUnavailable"))+"</p>";
+  }catch(e){if(token===S.token)el.innerHTML='<p class="nodata">'+esc(t("sourceFail"))+" "+esc(t("alertsUnavailable"))+"</p>";}
+}
+async function loadRadar(){
+  const el=$("radar");if(!el)return;
+  el.innerHTML='<p class="nodata">'+esc(t("loading"))+"</p>";
+  try{
+    const meta=await fetchJSON("https://api.rainviewer.com/public/weather-maps.json");
+    const frames=[...(meta.radar.past||[]),...(meta.radar.nowcast||[])];
+    if(!frames.length)throw new Error("no frames");
+    const z=7,n=Math.pow(2,z);
+    const x=Math.floor((S.lon+180)/360*n);
+    const latRad=S.lat*Math.PI/180;
+    const y=Math.floor((1-Math.log(Math.tan(latRad)+1/Math.cos(latRad))/Math.PI)/2*n);
+    let idx=frames.length-1,timer=null;
+    const draw=()=>{const f=frames[idx];let imgs="";
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const tx=((x+dx)%n+n)%n,ty=Math.min(Math.max(y+dy,0),n-1);
+        imgs+='<img alt="" referrerpolicy="no-referrer" src="https://tilecache.rainviewer.com'+f.path+"/256/"+z+"/"+tx+"/"+ty+'/2/1_1.png">';}
+      el.innerHTML='<div class="radarwrap"><div class="radargrid">'+imgs+'</div><div class="cross">+</div></div>'
+      +'<p class="sub" style="text-align:center;margin-top:8px">'+esc(t("radarFrame"))+": "+esc(fmtTime(f.time*1000,S.data?S.data.timezone:undefined))+" ("+esc(t("placeTime"))+") · "+esc(t("yourTime"))+" "+esc(fmtTime(f.time*1000))+' · <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a></p>'
+      +'<p style="text-align:center;margin-top:8px"><button type="button" id="radarPlay">▶ / ⏸</button></p>';
+      const btn=$("radarPlay");if(btn)btn.onclick=()=>{if(timer){clearInterval(timer);timer=null;}else{timer=setInterval(()=>{idx=(idx+1)%frames.length;draw();},700);}};
+    };
+    draw();
+  }catch(e){el.innerHTML='<p class="nodata">'+esc(t("sourceFail"))+"</p>";}
+}
+function metSymbol(code){
+  const s=String(code||"");
+  if(s.includes("thunder"))return 95;if(s.includes("snow"))return 73;if(s.includes("sleet"))return 66;
+  if(s.includes("heavyrain"))return 65;if(s.includes("rainshowers"))return 80;if(s.includes("rain"))return 63;
+  if(s.includes("fog"))return 45;if(s.includes("cloudy"))return 3;if(s.includes("partlycloudy"))return 2;
+  if(s.includes("fair"))return 1;if(s.includes("clearsky"))return 0;return 3;
+}
+async function loadBackup(token){
+  const u="https://api.met.no/weatherapi/locationforecast/2.0/compact?lat="+S.lat+"&lon="+S.lon;
+  const m=await fetchJSON(u,25000);if(token!==S.token)return;
+  const ts=m.properties.timeseries;if(!ts||!ts.length)throw new Error("empty");
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const first=ts[0],det=first.data.instant.details;
+  const byDay={};
+  ts.forEach(x=>{const day=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(x.time));
+    byDay[day]=byDay[day]||[];byDay[day].push(x);});
+  const days=Object.keys(byDay).sort().slice(0,7);
+  const daily={time:days,weather_code:days.map(day=>metSymbol((byDay[day][Math.floor(byDay[day].length/2)].data.next_6_hours||byDay[day][0].data.next_1_hours||{}).summary?.symbol_code)),
+    temperature_2m_max:days.map(day=>Math.max(...byDay[day].map(x=>x.data.instant.details.air_temperature))),
+    temperature_2m_min:days.map(day=>Math.min(...byDay[day].map(x=>x.data.instant.details.air_temperature))),
+    precipitation_probability_max:days.map(()=>null),uv_index_max:days.map(()=>null),sunrise:days.map(()=>null),sunset:days.map(()=>null),daylight_duration:days.map(()=>null),precipitation_sum:days.map(()=>0)};
+  const localWall=epoch=>{const p=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date(epoch));const o={};p.forEach(x=>o[x.type]=x.value);return o.year+"-"+o.month+"-"+o.day+"T"+String((+o.hour)%24).padStart(2,"0")+":"+o.minute;};
+  const d={latitude:S.lat,longitude:S.lon,elevation:(m.geometry.coordinates[2]||0),timezone:tz,timezone_abbreviation:"",utc_offset_seconds:Math.round(tzOffsetMs(Date.now(),tz)/1000),
+    current:{time:localWall(Date.parse(first.time)),temperature_2m:det.air_temperature,relative_humidity_2m:det.relative_humidity,apparent_temperature:det.air_temperature,precipitation:0,weather_code:metSymbol((first.data.next_1_hours||first.data.next_6_hours||{}).summary?.symbol_code),cloud_cover:det.cloud_area_fraction,surface_pressure:det.air_pressure_at_sea_level,wind_speed_10m:det.wind_speed*3.6,wind_direction_10m:det.wind_from_direction,wind_gusts_10m:null},
+    hourly:{time:ts.slice(0,48).map(x=>localWall(Date.parse(x.time))),temperature_2m:ts.slice(0,48).map(x=>x.data.instant.details.air_temperature),precipitation_probability:ts.slice(0,48).map(()=>null),weather_code:ts.slice(0,48).map(x=>metSymbol((x.data.next_1_hours||x.data.next_6_hours||{}).summary?.symbol_code)),uv_index:ts.slice(0,48).map(()=>null),dew_point_2m:ts.slice(0,48).map(()=>null),visibility:ts.slice(0,48).map(()=>null)},
+    daily:daily,minutely_15:null};
+  S.data=d;S.sourceName="MET Norway";S.tzNote=t("degraded");
+  renderMain(d);
+  const banner=document.createElement("div");banner.className="banner";banner.textContent="⚠️ "+t("degraded");$("app").prepend(banner);
+  ["air","models","climate"].forEach(id=>{const e=$(id);if(e)e.innerHTML='<p class="nodata">'+esc(t("sourceFail"))+"</p>";});
+  fillAlerts(token);
+}
+async function loadPlace(){
+  const token=++S.token;
+  S.lat=coarsen(S.lat);S.lon=coarsen(S.lon);
+  if(!S.langManual&&S.cc&&LANG_BY_CC[S.cc])S.lang=LANG_BY_CC[S.cc];
+  if(!S.unitsManual)S.units=["US","LR","MM"].includes((S.cc||"").toUpperCase())?"imperial":"metric";
+  applyLang();syncURL();showErr("");
+  $("app").innerHTML='<div class="card">'+esc(t("loading"))+"</div>";
+  const u="https://api.open-meteo.com/v1/forecast?latitude="+S.lat+"&longitude="+S.lon
+    +"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
+    +"&hourly=temperature_2m,precipitation_probability,weather_code,uv_index,dew_point_2m,visibility"
+    +"&minutely_15=precipitation,weather_code&forecast_minutely_15=16"
+    +"&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,uv_index_max,precipitation_sum,precipitation_probability_max"
+    +"&timezone=auto&forecast_days=16";
+  try{
+    const d=await fetchJSON(u,25000);if(token!==S.token)return;
+    S.data=d;S.sourceName="Open-Meteo";S.tzNote="";renderMain(d);
+    fillAlerts(token);fillAir(token,d);fillModels(token);fillClimate(token,d);
+  }catch(e){
+    if(token!==S.token)return;
+    try{await loadBackup(token);}
+    catch(e2){if(token===S.token){$("app").innerHTML="";showErr(t("loadFail"));}}
+  }
+}
+let searchTimer=null;
 $("q").addEventListener("input",e=>{
-  clearTimeout(timer);
-  const q=e.target.value.trim();
+  clearTimeout(searchTimer);const q=e.target.value.trim();
   if(q.length<1){$("results").innerHTML="";return;}
-  timer=setTimeout(async()=>{
+  searchTimer=setTimeout(async()=>{
     try{
-      const res=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=6&language=zh&format=json");
-      const d=await res.json();
+      const geoLang=["zh","en","ja","ko","es","fr","de","ru","ar"].includes(S.lang)?S.lang:"en";
+      const d=await fetchJSON("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=8&language="+geoLang+"&format=json");
       const box=$("results");box.innerHTML="";
-      (d.results||[]).forEach(p=>{
+      if(!d.results||!d.results.length){box.innerHTML="<div>"+esc(t("noCity"))+"</div>";return;}
+      d.results.forEach(p=>{
         const div=document.createElement("div");
-        div.textContent=p.name+" · "+[p.admin1,p.country].filter(Boolean).join(" · ")+"（"+r1(p.latitude)+"°, "+r1(p.longitude)+"°）";
-        div.onclick=()=>{box.innerHTML="";$("q").value=p.name;load(p.latitude,p.longitude,p.name,[p.admin1,p.country].filter(Boolean).join(" · "));};
+        div.textContent=p.name+" · "+[p.admin1,p.country].filter(Boolean).join(" · ")+" ("+coarsen(p.latitude).toFixed(1)+"°, "+coarsen(p.longitude).toFixed(1)+"°)";
+        div.onclick=()=>{box.innerHTML="";$("q").value=p.name;
+          S.lat=p.latitude;S.lon=p.longitude;S.name=p.name;S.admin=[p.admin1,p.country].filter(Boolean).join(" · ");S.cc=p.country_code||"";
+          loadPlace();};
         box.appendChild(div);
       });
-      if(!d.results||!d.results.length)box.innerHTML="<div>没找到这个城市，换个名字试试</div>";
-    }catch(err){showErr("城市搜索失败："+err.message);}
+    }catch(err){showErr(t("searchFail")+": "+err.message);}
   },350);
 });
 $("geo").onclick=()=>{
-  if(!navigator.geolocation){showErr("这个浏览器不支持定位，请手动搜索城市。");return;}
-  showErr("正在定位…");
-  navigator.geolocation.getCurrentPosition(
-    p=>load(p.coords.latitude,p.coords.longitude,"我的位置",""),
-    e=>showErr("定位失败（"+e.message+"），请手动搜索城市。"),
-    {timeout:10000});
+  if(!navigator.geolocation){showErr(t("geoNo"));return;}
+  showErr(t("locating"));
+  navigator.geolocation.getCurrentPosition(async p=>{
+    // Coarsen first; raw coordinates never leave the browser.
+    S.lat=coarsen(p.coords.latitude);S.lon=coarsen(p.coords.longitude);
+    S.name=t("locate");S.admin="";S.cc="";
+    try{
+      const r=await fetchJSON("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+S.lat+"&longitude="+S.lon+"&localityLanguage="+S.lang,12000);
+      if(r.city)S.name=r.city;
+      S.admin=[r.principalSubdivision,r.countryName].filter(Boolean).join(" · ");
+      S.cc=r.countryCode||"";
+    }catch(e){/* name stays generic; weather still loads */}
+    showErr("");loadPlace();
+  },()=>showErr(t("geoFail")),{timeout:12000,maximumAge:0});
 };
-const saved=JSON.parse(localStorage.getItem("wx-place")||"null");
-if(saved)load(saved.lat,saved.lon,saved.name,saved.admin);
-else load(39.9075,116.39723,"北京","北京市 · 中国");
+$("lang").onchange=e=>{S.lang=e.target.value;S.langManual=true;applyLang();syncURL();if(S.data)loadPlace();};
+$("units").onclick=()=>{S.units=S.units==="imperial"?"metric":"imperial";S.unitsManual=true;applyLang();syncURL();if(S.data)loadPlace();};
+$("share").onclick=async()=>{
+  syncURL();
+  try{await navigator.clipboard.writeText(location.href);showErr(t("copied"));}
+  catch(e){showErr(t("shareFail"));}
+};
+(function init(){
+  const q=new URLSearchParams(location.search);
+  const nav=(navigator.language||"en").slice(0,2).toLowerCase();
+  S.lang=q.get("lang")&&I18N[q.get("lang")]?q.get("lang"):(I18N[nav]?nav:"en");
+  if(q.get("lang"))S.langManual=true;
+  if(q.get("units")){S.units=q.get("units")==="imperial"?"imperial":"metric";S.unitsManual=true;}
+  if(q.get("lat")&&q.get("lon")){S.lat=parseFloat(q.get("lat"));S.lon=parseFloat(q.get("lon"));S.name=q.get("name")||S.name;S.admin=q.get("admin")||"";S.cc=q.get("cc")||"";}
+  applyLang();loadPlace();
+})();
 </script>
 </body>
 </html>
